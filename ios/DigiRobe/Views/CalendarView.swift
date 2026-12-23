@@ -46,7 +46,7 @@ struct CalendarView: View {
     private var month: some View {
         let all = byDay
         return LazyVGrid(columns: Array(repeating: .init(.flexible(), spacing: 4), count: 7), spacing: 4) {
-            ForEach(Days.week(at), id: \.self) { Text(Days.format($0, "EEEEE")).font(.note).foregroundStyle(Ink.faint).accessibilityHidden(true) }
+            ForEach(0..<7, id: \.self) { Text(Days.format(Days.add("2026-12-21", $0), "EEEEE")).font(.note).foregroundStyle(Ink.faint).accessibilityHidden(true) }
             ForEach(Days.monthGrid(at), id: \.self) { d in
                 let e = all[d]?.first { $0.status != "skipped" }, here = d.prefix(7) == at.prefix(7)
                 Button { withAnimation { at = d } } label: {

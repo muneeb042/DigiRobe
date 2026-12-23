@@ -4,6 +4,11 @@ import SwiftUI
 struct DigiRobeApp: App {
     @State private var app = AppModel()
     @Environment(\.scenePhase) private var scene
+    init() {
+        let bar = UINavigationBar.appearance()
+        if let f = UIFont(name: "DRDisplay-Regular", size: 38) { bar.largeTitleTextAttributes = [.font: UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: f), .foregroundColor: UIColor(Ink.ink)] }
+        if let f = UIFont(name: "DRText-SemiBold", size: 17) { bar.titleTextAttributes = [.font: UIFontMetrics(forTextStyle: .headline).scaledFont(for: f), .foregroundColor: UIColor(Ink.ink)] }
+    }
     var body: some Scene {
         WindowGroup {
             Root().environment(app).tint(Ink.chalk).preferredColorScheme(.light)

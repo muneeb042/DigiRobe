@@ -10,15 +10,17 @@ struct Landing: View {
                 Text("DigiRobe").font(.display(30, .title)).padding(.top, 20)
                 VStack(spacing: 0) {
                     Rectangle().fill(Ink.ink).frame(height: 2.5)
-                    HStack(alignment: .top, spacing: -46) {
+                    Color.clear.aspectRatio(1.32, contentMode: .fit).overlay(alignment: .top) { GeometryReader { g in
+                        // Five pieces share the rail, overlapping a little, and always fit its width.
+                        let w = g.size.width * 0.29, gap = (g.size.width - w) / 4
                         ForEach(Array(rail.enumerated()), id: \.element) { i, n in
                             if let u = Bundle.main.url(forResource: n, withExtension: "webp"), let img = UIImage(contentsOfFile: u.path) {
-                                Image(uiImage: img).resizable().scaledToFit().frame(width: 132).shadow(color: .black.opacity(0.16), radius: 10, y: 10).zIndex(2 - abs(2 - Double(i)))
+                                Image(uiImage: img).resizable().scaledToFit().frame(width: w).shadow(color: .black.opacity(0.16), radius: 10, y: 10).offset(x: gap * CGFloat(i)).zIndex(2 - abs(2 - Double(i)))
                             }
                         }
-                    }.padding(.top, 12)
-                }.padding(.top, 46).accessibilityHidden(true)
-                Text("Everything you own, ready to wear").font(.display(43)).tracking(-1).multilineTextAlignment(.center).padding(.top, 34).padding(.horizontal, 12).accessibilityAddTraits(.isHeader)
+                    }.padding(.horizontal, 8) }.padding(.top, 12)
+                }.padding(.top, 34).accessibilityHidden(true)
+                Text("Everything you own, ready to wear").font(.display(43)).tracking(-1).multilineTextAlignment(.center).padding(.top, 8).padding(.horizontal, 12).accessibilityAddTraits(.isHeader)
                 Text("Photograph your clothes, build outfits, plan your week, and get ideas made only from your own closet.").font(.text(16.5)).foregroundStyle(Ink.soft).multilineTextAlignment(.center).padding(.top, 14).padding(.horizontal, 28)
             }.padding(.bottom, 20)
         }

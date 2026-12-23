@@ -37,7 +37,7 @@ struct TodayView: View {
             Text(Days.format(app.today, "EEEEdMMMM")).font(.text()).foregroundStyle(Ink.soft).padding(.top, 6)
             Text("\(hello), \(app.state?.user.name.split(separator: " ").first.map(String.init) ?? "")").font(.display(42)).tracking(-0.9).accessibilityAddTraits(.isHeader)
             if let w = app.state?.weather[app.today] {
-                HStack(spacing: 8) { WeatherLine(w: w, words: true).font(.text(16.5)); Spacer(); Text(app.state?.profile.place?.components(separatedBy: ",").first.map { $0 + (w.isEstimate ? ", seasonal estimate" : "") } ?? "Set your city in My style").font(.note).foregroundStyle(Ink.faint).lineLimit(1) }
+                VStack(alignment: .leading, spacing: 4) { WeatherLine(w: w, words: true).font(.text(16.5)); Text(app.state?.profile.place?.components(separatedBy: ",").first.map { $0 + (w.isEstimate ? ", seasonal estimate" : "") } ?? "Set your city in My style").font(.note).foregroundStyle(Ink.faint).lineLimit(1) }
             }
         }
     }

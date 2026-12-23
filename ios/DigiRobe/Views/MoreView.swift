@@ -44,7 +44,7 @@ struct AnalyticsView: View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHead(title: "Pieces worn each week")
             Chart(s.weekly, id: \.from) { w in BarMark(x: .value("Week", Days.format(w.from, "dMMM")), y: .value("Pieces", w.n)).foregroundStyle(w.to >= app.today ? Ink.chalk : Ink.ink).cornerRadius(2) }
-                .chartXAxis { AxisMarks(values: s.weekly.enumerated().filter { $0.offset % 3 == 2 }.map { Days.format($0.element.from, "dMMM") }) { AxisValueLabel().font(.text(11.5, .regular, .caption2)) } }
+                .chartXAxis { AxisMarks(values: s.weekly.enumerated().filter { $0.offset % 3 == 1 }.map { Days.format($0.element.from, "dMMM") }) { AxisValueLabel().font(.text(11.5, .regular, .caption2)) } }
                 .chartYAxis { AxisMarks(values: .automatic(desiredCount: 3)) { AxisGridLine().foregroundStyle(Ink.line); AxisValueLabel().font(.text(11.5, .regular, .caption2)) } }.frame(height: 170)
         }
         VStack(alignment: .leading, spacing: 12) {

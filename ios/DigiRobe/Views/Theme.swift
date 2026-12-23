@@ -146,7 +146,7 @@ struct BoxField: ViewModifier {
 }
 extension View {
     func boxed(bad: Bool = false) -> some View { modifier(BoxField(bad: bad)) }
-    func page() -> some View { frame(maxWidth: .infinity, maxHeight: .infinity).background(Ink.wall.ignoresSafeArea()).foregroundStyle(Ink.ink) }
+    func page() -> some View { frame(maxWidth: .infinity, maxHeight: .infinity).background(Ink.wall.ignoresSafeArea()).foregroundStyle(Ink.ink).toolbarBackground(Ink.wall, for: .navigationBar) }
     func card(_ pad: CGFloat = 16) -> some View { padding(pad).frame(maxWidth: .infinity, alignment: .leading).background(Ink.paper, in: .rect(cornerRadius: 8)) }
     /// A bar at the foot of a sheet that holds its main action.
     func footer<F: View>(@ViewBuilder _ f: () -> F) -> some View { let bar = f(); return safeAreaInset(edge: .bottom) { bar.padding(.horizontal, 20).padding(.vertical, 12).frame(maxWidth: .infinity).background(Ink.wall.shadow(.drop(color: .black.opacity(0.06), radius: 8, y: -2))) } }
