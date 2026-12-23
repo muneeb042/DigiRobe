@@ -13,7 +13,7 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("react", async (real) => ({ ...(await real<object>()), cache: <T,>(f: T) => f }));
 const { getDb, t } = await import("@/server/db");
-const auth = await import("@/server/auth"), { createDemo } = await import("@/server/demo/seed"), { appState, appInsights } = await import("@/server/app-state"), { mayUseModel } = await import("@/server/stylist"), { loadProfile } = await import("@/server/closet"), { updateProfile } = await import("@/server/style"), accounts = await import("@/server/accounts");
+const auth = await import("@/server/auth"), { createDemo } = await import("@/server/demo/seed"), { appState, appInsights } = await import("@/server/app-state"), { mayUseModel } = await import("@/server/stylist"), accounts = await import("@/server/accounts");
 const today = "2026-12-23";
 let demo: string;
 const bearer = (v?: string) => (v ? sent.headers.set("authorization", `Bearer ${v}`) : sent.headers.delete("authorization"));
@@ -39,11 +39,9 @@ it("keeps this phone signed in and signs others out after a password change", as
 });
 it("sends nothing to the model from the app without a yes", async () => {
   process.env.ANTHROPIC_API_KEY = "test";
-  const ask = async () => mayUseModel(await loadProfile(demo));
-  expect(await ask()).toBe(true); bearer("x"); expect(await ask()).toBe(false);
-  await updateProfile(demo, { aiConsent: true }); expect(await ask()).toBe(true);
-  await updateProfile(demo, { aiConsent: false }); expect(await ask()).toBe(false); bearer(); expect(await ask()).toBe(false);
-  delete process.env.ANTHROPIC_API_KEY; await updateProfile(demo, { aiConsent: true }); expect(await ask()).toBe(false);
+  expect(await mayUseModel()).toBe(true); bearer("x"); expect(await mayUseModel()).toBe(false);
+  sent.headers.set("x-ai-consent", "no"); expect(await mayUseModel()).toBe(false); sent.headers.set("x-ai-consent", "yes"); expect(await mayUseModel()).toBe(true);
+  delete process.env.ANTHROPIC_API_KEY; expect(await mayUseModel()).toBe(false);
 });
 it("answers the app's screens with the owner's pieces only", async () => {
   const user = { id: demo, name: "Noor", email: "x@example.com", isDemo: true };

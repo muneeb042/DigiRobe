@@ -11,7 +11,7 @@ final class CoreTests: XCTestCase {
         let s = try fixture("state", AppState.self), i = try fixture("insights", Insights.self), own = Set(s.items.map(\.id))
         XCTAssertEqual(s.items.count, 54)
         XCTAssertTrue(i.ideas.flatMap(\.itemIds).allSatisfy(own.contains))
-        XCTAssertNil(s.profile.aiConsent)
+        XCTAssertEqual(s.profile.place, "Srinagar, Jammu and Kashmir, India")
         let again = try JSONDecoder().decode(AppState.self, from: JSONEncoder().encode(s))
         XCTAssertEqual(again.items, s.items)
     }

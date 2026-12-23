@@ -30,8 +30,11 @@ final class AppModel {
     var currency: String { state?.profile.currency ?? "INR" }
     var isDemo: Bool { state?.user.isDemo ?? false }
     /// The AI model is on for DigiRobe, and this person has not yet said whether it may see their clothes.
-    var mustAskConsent: Bool { state.map { $0.services.model && $0.profile.aiConsent == nil } ?? false }
-    var usesModel: Bool { state.map { $0.services.model && $0.profile.aiConsent == true } ?? false }
+    var mustAskConsent: Bool { state?.services.model == true && consent == nil }
+    var usesModel: Bool { state?.services.model == true && consent == true }
+    /// Kept on this phone, and forgotten on sign-out.
+    private(set) var consent = UserDefaults.standard.object(forKey: "ai-consent") as? Bool
+    func allowModel(_ yes: Bool?) { consent = yes; api.consent = yes == true; UserDefaults.standard.set(yes, forKey: "ai-consent") }
     func slot(_ subtype: String) -> String { state?.vocabulary.subtype(subtype)?.slot ?? "accessory" }
     func garments(_ ids: [String]) -> [Garment] { ids.compactMap { index[$0] } }
     func arrange(_ ids: [String]) -> [Placed] { FlatLayout.arrange(garments(ids).map { ($0.id, $0.subtype) }, slot: slot) }
@@ -44,6 +47,7 @@ final class AppModel {
     private struct Token: Decodable { var token: String }
     func open() async {
         await Pictures.shared.use(api)
+        api.consent = consent == true
         #if DEBUG
         if UserDefaults.standard.bool(forKey: "fresh-start") { Keychain.write(nil); Store.wipe(); await Pictures.shared.wipe() }
         #endif
@@ -74,6 +78,7 @@ final class AppModel {
         Reminders.off()
         UserDefaults.standard.set(false, forKey: Reminders.onKey)
         await Pictures.shared.wipe()
+        allowModel(nil)
         phase = .signedOut
         state = nil
         insights = nil

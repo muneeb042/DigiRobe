@@ -104,4 +104,17 @@ final class Journeys: XCTestCase {
         XCTAssertTrue(app.buttons["create-account"].waitForExistence(timeout: 30))
         tap(app.buttons["sign-in"]); type(app.textFields["email"], email); type(app.secureTextFields["password"], "maple river lantern"); tap(app.buttons["submit"]); seen("do not match an account")
     }
+    /// Port 3001 has an AI key set, with nothing behind it, so an attempt to use the model shows in the answer.
+    func test5_TheModelNeedsAYes() {
+        app.terminate()
+        app.launchArguments[1] = "http://localhost:3001"
+        app.launch(); sample(); tab("Stylist"); seen("May the stylist use Claude?"); shot("50-consent")
+        tap(app.buttons["Do not allow"]); type(app.textFields["ask"].exists ? app.textFields["ask"] : app.textViews["ask"], "Something for dinner"); tap(app.buttons["send"]); seen("from your closet", 40)
+        XCTAssertFalse(app.staticTexts["Claude could not answer just now, so the built-in styling rules did."].exists, "nothing is tried without a yes")
+        tab("Today"); tap(app.buttons["you"]); tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Account'")).firstMatch)
+        let toggle = app.switches["Let the stylist use Claude"].firstMatch
+        if !toggle.isHittable { app.swipeUp() }
+        toggle.coordinate(withNormalizedOffset: .init(dx: 0.93, dy: 0.5)).tap(); shot("51-allowed")
+        tab("Stylist"); tap(app.buttons["New conversation"]); type(app.textFields["ask"].exists ? app.textFields["ask"] : app.textViews["ask"], "Something for dinner"); tap(app.buttons["send"]); seen("Claude could not answer just now", 60)
+    }
 }

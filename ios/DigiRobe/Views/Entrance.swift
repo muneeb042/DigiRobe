@@ -198,7 +198,7 @@ struct ConsentSheet: View {
                 Link("Privacy policy", destination: API.live.appending(path: "privacy")).font(.text(15))
             }.padding(20).padding(.top, 12)
         }
-        .footer { VStack(spacing: 8) { WorkButton("Allow") { await app.patch("profile", ["aiConsent": true]); dismiss() }.buttonStyle(.ink(wide: true)); WorkButton("Do not allow") { await app.patch("profile", ["aiConsent": false]); dismiss() }.buttonStyle(.line(wide: true)) } }
+        .footer { VStack(spacing: 8) { Button("Allow") { app.allowModel(true); dismiss() }.buttonStyle(.ink(wide: true)); Button("Do not allow") { app.allowModel(false); dismiss() }.buttonStyle(.line(wide: true)) } }
         .page().interactiveDismissDisabled()
     }
 }

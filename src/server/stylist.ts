@@ -2,6 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { and, asc, desc, eq } from "drizzle-orm";
+import { headers } from "next/headers";
 import { cache } from "react";
 import { z } from "zod";
 import { COLOR_NAMES } from "@/lib/color";
@@ -21,10 +22,11 @@ import { AppError, notFound } from "./errors";
 import { forecast } from "./weather";
 
 /**
- * Whether this person's clothes may go to the AI model. The app must have a clear yes;
- * on the website, where the Account page says what is sent, a no is enough to stop it.
+ * Whether this request may go to the AI model. The app asks its owner first and sends
+ * the yes with each request; without it nothing leaves this server. The website says
+ * what is sent on its Account page.
  */
-export const mayUseModel = async (p: Profile) => !!env.anthropicKey && (p.aiConsent ?? !(await bearerToken()));
+export const mayUseModel = async () => !!env.anthropicKey && (!(await bearerToken()) || (await headers()).get("x-ai-consent") === "yes");
 export const client = () => new Anthropic({ apiKey: env.anthropicKey, timeout: 55_000, maxRetries: 1 });
 /** Lets the API answer on another model if a safety classifier declines an ordinary request. */
 export const FALLBACK = { betas: ["server-side-fallback-2026-07-01" as const], fallbacks: "default" as const };
@@ -175,7 +177,7 @@ export async function chat(userId: string, input: { chatId?: string; text: strin
   // "More" should not repeat what this conversation has already shown.
   req.seen = history.flatMap((m) => m.payload?.outfits.map((o) => signature(o.itemIds)) ?? []);
   let answer: Answer;
-  if (!(await mayUseModel(s.profile))) answer = answerWithRules(s.wearable, s.ctx, req);
+  if (!(await mayUseModel())) answer = answerWithRules(s.wearable, s.ctx, req);
   else {
     try { answer = await askClaude(s, history, input.text, req, input.today); }
     catch (e) {

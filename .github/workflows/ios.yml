@@ -19,7 +19,7 @@ jobs:
           - { phone: "iPhone 17", part: screens, only: "-only-testing:DigiRobeUITests/Journeys/test1_ScreensOfTheSampleWardrobe" }
           - { phone: "iPhone 17 Pro Max", part: canvas, only: "-only-testing:DigiRobeUITests/Journeys/test2_ComposeAndPlanAnOutfit" }
           - { phone: "iPhone 17 Pro Max", part: photo, only: "-only-testing:DigiRobeUITests/Journeys/test3_AddAPieceFromAPhoto" }
-          - { phone: "iPhone 17", part: account, only: "-only-testing:DigiRobeUITests/Journeys/test4_RegisterUseAndDeleteAnAccount" }
+          - { phone: "iPhone 17", part: account, only: "-only-testing:DigiRobeUITests/Journeys/test4_RegisterUseAndDeleteAnAccount -only-testing:DigiRobeUITests/Journeys/test5_TheModelNeedsAYes" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,6 +37,7 @@ jobs:
         timeout-minutes: 14
         run: |
           INSECURE_COOKIES=1 WEATHER=off DATA_DIR=/tmp/dr npx next start -p 3000 > next.log 2>&1 &
+          INSECURE_COOKIES=1 WEATHER=off DATA_DIR=/tmp/dr2 ANTHROPIC_API_KEY=none ANTHROPIC_BASE_URL=http://127.0.0.1:9 npx next start -p 3001 > next2.log 2>&1 &
           id=$(xcrun simctl list devices available -j | jq -r --arg n "${{ matrix.phone }}" '[.devices[][]|select(.name==$n)][-1].udid')
           xcrun simctl boot "$id" || true
           xcrun simctl bootstatus "$id" -b

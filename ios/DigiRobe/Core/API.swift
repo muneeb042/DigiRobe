@@ -48,6 +48,12 @@ final class API: @unchecked Sendable {
     let session: URLSession
     private let lock = NSLock()
     private var _token: String?
+    private var _consent = false
+    /// The owner's yes to the AI model. It goes with every request, and the server sends nothing to the model without it.
+    var consent: Bool {
+        get { lock.withLock { _consent } }
+        set { lock.withLock { _consent = newValue } }
+    }
     var token: String? {
         get { lock.withLock { _token } }
         set { lock.withLock { _token = newValue } }
@@ -70,6 +76,7 @@ final class API: @unchecked Sendable {
         r.httpMethod = method
         if let token { r.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         r.setValue(TimeZone.current.identifier, forHTTPHeaderField: "X-Timezone")
+        if consent { r.setValue("yes", forHTTPHeaderField: "X-AI-Consent") }
         r.setValue("application/json", forHTTPHeaderField: "Accept")
         if let json {
             r.httpBody = try JSONEncoder().encode(json)

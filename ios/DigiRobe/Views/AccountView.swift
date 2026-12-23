@@ -25,7 +25,7 @@ struct AccountView: View {
                 if remind { DatePicker("Time", selection: Binding(get: { Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: Date()) ?? Date() }, set: { d in let c = Calendar.current.dateComponents([.hour, .minute], from: d); hour = c.hour ?? 7; minute = c.minute ?? 30; Reminders.reschedule(entries: app.entries) }), displayedComponents: .hourAndMinute) }
             } footer: { Text("Names the outfit you planned for the day. It is set on this phone.") }
             Section {
-                if app.state?.services.model == true { Toggle("Let the stylist use Claude", isOn: Binding(get: { app.state?.profile.aiConsent == true }, set: { v in Task { await app.patch("profile", ["aiConsent": .bool(v)]) } })) }
+                if app.state?.services.model == true { Toggle("Let the stylist use Claude", isOn: Binding(get: { app.consent == true }, set: { app.allowModel($0) })) }
                 else { LabeledContent("Stylist", value: "DigiRobe’s own rules") }
             } header: { Text("AI stylist") } footer: { Text(app.state?.services.model == true ? "When this is on, your messages, your clothes list, your style preferences and photos of new pieces are sent to Anthropic, which makes Claude. Your name and email are not." : "No AI model is connected, so nothing about your clothes is sent to one.") }
             Section("About") {

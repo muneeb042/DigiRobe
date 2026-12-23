@@ -87,7 +87,6 @@ struct Profile: Codable, Hashable {
     var place: String?
     var latitude: Double?
     var longitude: Double?
-    var aiConsent: Bool?
     var onboarded: Bool
 }
 struct Account: Codable, Hashable { var name: String; var email: String; var isDemo: Bool }
