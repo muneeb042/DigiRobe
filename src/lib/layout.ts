@@ -18,7 +18,7 @@ const EXTRAS: Record<string, Spot[]> = {
 export function autoLayout(pieces: { id: string; subtype: string }[]): Placed[] {
   const slots = pieces.map((p) => slotOf(p.subtype));
   const layers = slots.filter((s) => ["top", "mid", "outer"].includes(s)).length;
-  const plan = slots.includes("onepiece") ? "onepiece" : layers >= 3 ? "four" : layers === 2 ? "three" : "two";
+  const plan = slots.includes("onepiece") ? "onepiece" : layers >= 3 ? "four" : layers === 2 || slots.includes("outer") ? "three" : "two";
   const used = new Set<Slot>();
   let extra = 0;
   return pieces.map((p, i) => {

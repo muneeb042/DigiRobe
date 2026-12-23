@@ -18,7 +18,7 @@ enum FlatLayout {
     static func arrange(_ pieces: [(id: String, subtype: String)], slot: (String) -> String) -> [Placed] {
         let slots = pieces.map { slot($0.subtype) }
         let layers = slots.filter { ["top", "mid", "outer"].contains($0) }.count
-        let plan = slots.contains("onepiece") ? "onepiece" : layers >= 3 ? "four" : layers == 2 ? "three" : "two"
+        let plan = slots.contains("onepiece") ? "onepiece" : layers >= 3 ? "four" : layers == 2 || slots.contains("outer") ? "three" : "two"
         var used = Set<String>(), extra = 0, out: [Placed] = []
         for (i, p) in pieces.enumerated() {
             let s = slots[i]

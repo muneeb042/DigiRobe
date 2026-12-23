@@ -21,6 +21,11 @@ final class Journeys: XCTestCase {
     private func tab(_ n: String) { tap(app.tabBars.buttons[n]) }
     private func sample() { tap(app.buttons["sample"]); XCTAssertTrue(app.tabBars.buttons["Closet"].waitForExistence(timeout: 40)) }
     private func type(_ e: XCUIElement, _ text: String) { tap(e); e.typeText(text) }
+    /// iOS offers to save a new password, over whatever is on screen.
+    private func declineSaving() {
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for _ in 0..<8 { for b in [app.buttons["Not Now"].firstMatch, board.buttons["Not Now"].firstMatch] where b.exists { b.tap(); Thread.sleep(forTimeInterval: 1); return }; Thread.sleep(forTimeInterval: 0.5) }
+    }
     private func closeSheet() { app.buttons["Close"].firstMatch.tap() }
 
     func test1_ScreensOfTheSampleWardrobe() {
@@ -76,7 +81,9 @@ final class Journeys: XCTestCase {
         tap(app.buttons["choose-photos"])
         let first = app.images.matching(NSPredicate(format: "identifier == 'PXGGridLayout-Info'")).firstMatch
         XCTAssertTrue(first.waitForExistence(timeout: 30), "the photo picker opens")
-        first.tap(); shot("31-picker"); tap(app.buttons["Add"].firstMatch)
+        // The picker is another program, so its pictures are pressed by place.
+        Thread.sleep(forTimeInterval: 1.5); first.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).tap(); Thread.sleep(forTimeInterval: 1); shot("31-picker")
+        if app.buttons["Add"].firstMatch.exists { app.buttons["Add"].firstMatch.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).tap() } else { app.coordinate(withNormalizedOffset: .init(dx: 0.904, dy: 0.155)).tap() }
         XCTAssertTrue(app.buttons["save-piece"].waitForExistence(timeout: 40))
         let ready = NSPredicate(format: "isEnabled == true")
         expectation(for: ready, evaluatedWith: app.buttons["save-piece"]); waitForExpectations(timeout: 60)
@@ -95,7 +102,7 @@ final class Journeys: XCTestCase {
         tap(app.buttons["create-account"]); type(app.textFields["What to call you"], "Asha"); type(app.textFields["email"], email)
         type(app.secureTextFields["password"], "short"); tap(app.buttons["submit"]); seen("Use at least 10 characters"); shot("40-signup")
         type(app.secureTextFields["password"], "maple river lantern"); tap(app.buttons["submit"])
-        seen("How do you like to dress?", 30); shot("41-onboarding")
+        seen("How do you like to dress?", 30); declineSaving(); shot("41-onboarding")
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Minimal'")).firstMatch); tap(app.buttons["Continue"]); tap(app.buttons["Navy"]); shot("42-colours"); tap(app.buttons["Continue"]); shot("43-place"); tap(app.buttons["Open my wardrobe"])
         seen("Let’s fill the rail", 30); shot("44-empty")
         tap(app.buttons["Add your first pieces"]); tap(app.buttons["no-photo"]); chooseType("Tops", "Shirt"); type(app.textFields["name"], "White shirt"); type(app.textFields["price"], "1500"); app.swipeUp(); tap(app.buttons["save-piece"])
