@@ -171,7 +171,7 @@ struct CanvasView: View {
                 Color.clear
                 ForEach(pieces) { p in piece(p, g.size) }
                 if pieces.isEmpty { VStack(spacing: 8) { Image(systemName: "hand.tap").font(.system(size: 26, weight: .light)); Text("Tap a piece below, or drag it here").font(.text(15)) }.foregroundStyle(Ink.soft) }
-            }.contentShape(.rect).simultaneousGesture(resize)
+            }.frame(width: g.size.width, height: g.size.height).contentShape(.rect).simultaneousGesture(resize)
         }.coordinateSpace(.named("board"))
     }
     @ViewBuilder private func piece(_ p: Placed, _ size: CGSize) -> some View {
@@ -186,7 +186,7 @@ struct CanvasView: View {
                 .accessibilityAction(named: "Move left") { nudge(id, -0.05, 0) }
                 .accessibilityAction(named: "Move right") { nudge(id, 0.05, 0) }
                 .accessibilityAction(named: "Remove") { remove(id) }
-                .position(x: p.x * size.width, y: p.y * size.height)
+                .offset(x: (p.x - 0.5) * size.width, y: (p.y - 0.5) * size.height)
                 .zIndex(Double(p.z))
         }
     }
