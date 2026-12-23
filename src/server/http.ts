@@ -27,7 +27,9 @@ function toResponse(e: unknown) {
     return NextResponse.json({ error: Object.values(fields)[0] ?? "Please check the form.", fields }, { status: 422 });
   }
   if (e instanceof SyntaxError) return NextResponse.json({ error: "The request could not be read." }, { status: 400 });
-  console.error("[api]", e);
+  // A failed query carries its values, which can be personal, so only the underlying reason is logged.
+  const cause = e instanceof Error && e.cause instanceof Error ? e.cause : e;
+  console.error("[api]", cause instanceof Error ? (cause.stack ?? cause.message) : cause);
   return NextResponse.json({ error: "Something went wrong on our side. Nothing was changed; please try again." }, { status: 500 });
 }
 const respond = (out: unknown) => (out instanceof Response ? out : NextResponse.json(out ?? { ok: true }));
