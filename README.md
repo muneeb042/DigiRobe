@@ -74,6 +74,7 @@ npm run typecheck
 npm test                              # styling, parsing, data access and isolation between accounts
 DATABASE_URL=postgres://... npm test  # the same against a real Postgres (use an empty one)
 node tests/browser/journeys.mjs phone # registration to account deletion in a browser; see the top of the file
+node tests/browser/fit.mjs             # checks every page at ten widths for pictures cut off at the edges
 ```
 
 ## Credits
