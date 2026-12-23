@@ -1,0 +1,77 @@
+import { COLORS, type ColorFamily } from "@/lib/color";
+import { SUBTYPES } from "@/lib/domain";
+
+/** The demo wardrobe. Brands are invented and the pictures are drawn by scripts/art. */
+type Row = [slug: string, name: string, subtype: string, color: ColorFamily, hex: string, brand: string, material: string, pattern: string, fit: string, size: string, price: number, seasons: string, wears: number, opts?: { formality?: number; warmth?: number; fav?: boolean; accents?: string[]; months?: number; status?: "laundry" | "archived"; notes?: string }];
+const ALL = "Spring,Summer,Autumn,Winter", COOL = "Spring,Autumn,Winter", COLD = "Autumn,Winter", HOT = "Spring,Summer";
+const rows: Row[] = [
+  ["tee-white", "Heavyweight white tee", "T-shirt", "White", "#f4f3ef", "Plainsong", "Cotton", "Solid", "Regular", "M", 1299, ALL, 34, { fav: true, months: 20 }],
+  ["tee-black", "Black pocket tee", "T-shirt", "Black", "#1d1d20", "Plainsong", "Cotton", "Solid", "Regular", "M", 1299, ALL, 27, { months: 20 }],
+  ["tee-breton", "Breton stripe tee", "T-shirt", "White", "#f1efe8", "Saltmarsh", "Cotton", "Striped", "Regular", "M", 1890, "Spring,Summer,Autumn", 15, { accents: [COLORS.Navy], months: 14 }],
+  ["polo-navy", "Navy knit polo", "Polo shirt", "Navy", "#1f2b4a", "Northline", "Cotton", "Textured", "Slim", "M", 2490, "Spring,Summer,Autumn", 11, { months: 9 }],
+  ["shirt-blue", "Sky blue oxford shirt", "Shirt", "Light blue", "#a9c6e4", "Field & Loom", "Cotton", "Textured", "Regular", "40", 2990, ALL, 29, { fav: true, months: 22 }],
+  ["shirt-white", "White poplin shirt", "Shirt", "White", "#f7f7f5", "Field & Loom", "Cotton", "Solid", "Tailored", "40", 2790, ALL, 21, { months: 26 }],
+  ["shirt-stripe", "Bengal stripe shirt", "Shirt", "White", "#f3f1ea", "Northline", "Cotton", "Striped", "Regular", "40", 3190, ALL, 9, { accents: [COLORS.Blue], months: 7 }],
+  ["shirt-flannel", "Burgundy check flannel", "Casual shirt", "Burgundy", "#7a2a38", "Pinewood", "Cotton", "Checked", "Relaxed", "M", 2690, COLD, 12, { accents: ["#20222b"], warmth: 2, formality: 2, months: 13 }],
+  ["blouse-cream", "Cream tie-neck blouse", "Blouse", "Cream", "#ede3cf", "Maison Iris", "Silk", "Solid", "Relaxed", "M", 4490, "Spring,Summer,Autumn", 6, { months: 8 }],
+  ["kurta-ivory", "Ivory linen kurta", "Kurta", "Cream", "#efe8d8", "Karwan Craft", "Linen", "Solid", "Regular", "M", 3290, ALL, 8, { months: 15, formality: 4 }],
+  ["roll-black", "Black merino roll neck", "Turtleneck", "Black", "#1c1c1f", "Northline", "Wool", "Solid", "Slim", "M", 4990, COLD, 19, { fav: true, months: 25 }],
+  ["cable-cream", "Cream cable knit", "Sweater", "Cream", "#eadfc8", "Pinewood", "Wool", "Textured", "Relaxed", "M", 5490, COLD, 16, { fav: true, months: 24 }],
+  ["cardigan-green", "Forest cardigan", "Cardigan", "Green", "#2f6a4a", "Pinewood", "Wool", "Solid", "Regular", "M", 4790, COOL, 7, { months: 10 }],
+  ["sweater-grey", "Grey crew sweater", "Sweater", "Grey", "#9a9da2", "Plainsong", "Wool", "Solid", "Regular", "M", 3890, COLD, 22, { months: 28 }],
+  ["hoodie-charcoal", "Charcoal loopback hoodie", "Hoodie", "Charcoal", "#4b4d53", "Plainsong", "Cotton", "Solid", "Oversized", "L", 2990, COOL, 25, { months: 18, status: "laundry" }],
+  ["blazer-navy", "Navy hopsack blazer", "Blazer", "Navy", "#1f2b4a", "Field & Loom", "Wool", "Textured", "Tailored", "40R", 12990, ALL, 18, { fav: true, months: 27 }],
+  ["blazer-tweed", "Brown herringbone blazer", "Blazer", "Brown", "#6d5140", "Field & Loom", "Wool", "Textured", "Tailored", "40R", 13990, COLD, 5, { accents: ["#b39a7c"], warmth: 2, formality: 4, months: 12 }],
+  ["coat-camel", "Camel overcoat", "Overcoat", "Camel", "#b98a55", "Maison Iris", "Wool", "Solid", "Regular", "M", 18990, COLD, 14, { fav: true, months: 26 }],
+  ["trench-stone", "Stone trench", "Trench coat", "Beige", "#cbb893", "Maison Iris", "Cotton", "Solid", "Regular", "M", 11990, "Spring,Autumn", 9, { months: 19 }],
+  ["jacket-denim", "Washed denim jacket", "Denim jacket", "Blue", "#4d71a3", "Pinewood", "Denim", "Solid", "Regular", "M", 4990, "Spring,Autumn", 17, { months: 23 }],
+  ["bomber-olive", "Olive bomber", "Bomber", "Olive", "#686840", "Northline", "Nylon", "Solid", "Regular", "M", 5990, COOL, 10, { months: 11 }],
+  ["puffer-black", "Black down puffer", "Puffer", "Black", "#1e1f23", "Altis", "Nylon", "Solid", "Regular", "M", 9990, "Winter", 20, { months: 26 }],
+  ["nehru-burgundy", "Burgundy Nehru jacket", "Nehru jacket", "Burgundy", "#6b2232", "Karwan Craft", "Wool", "Solid", "Tailored", "40", 6490, ALL, 3, { months: 14 }],
+  ["pheran-plum", "Embroidered wool pheran", "Pheran", "Burgundy", "#5f2133", "Karwan Craft", "Wool", "Embroidered", "Oversized", "Free", 8990, "Winter", 8, { fav: true, accents: [COLORS.Gold], months: 25, notes: "Tilla work at the neck and hem. Dry clean only." }],
+  ["jeans-indigo", "Indigo straight jeans", "Jeans", "Navy", "#2b3f66", "Pinewood", "Denim", "Solid", "Regular", "32", 3990, ALL, 41, { fav: true, months: 24 }],
+  ["jeans-black", "Black slim jeans", "Jeans", "Black", "#232428", "Pinewood", "Denim", "Solid", "Slim", "32", 3790, ALL, 23, { months: 17 }],
+  ["chinos-sand", "Sand chinos", "Chinos", "Beige", "#cfbd9d", "Northline", "Cotton", "Solid", "Regular", "32", 2890, "Spring,Summer,Autumn", 19, { months: 21 }],
+  ["chinos-olive", "Olive chinos", "Chinos", "Olive", "#646442", "Northline", "Cotton", "Solid", "Regular", "32", 2890, ALL, 8, { months: 9 }],
+  ["trousers-grey", "Charcoal wool trousers", "Trousers", "Charcoal", "#47494f", "Field & Loom", "Wool", "Solid", "Tailored", "32", 5490, ALL, 20, { months: 27 }],
+  ["trousers-cream", "Wide linen trousers", "Trousers", "Cream", "#ebe2cf", "Maison Iris", "Linen", "Solid", "Relaxed", "M", 4290, HOT, 6, { warmth: 0, formality: 3, months: 8 }],
+  ["churidar-white", "White churidar", "Churidar", "White", "#f2f0ea", "Karwan Craft", "Cotton", "Solid", "Slim", "M", 1290, ALL, 7, { months: 15, formality: 4 }],
+  ["skirt-burgundy", "Pleated burgundy skirt", "Skirt", "Burgundy", "#742838", "Maison Iris", "Polyester", "Textured", "Regular", "M", 3690, COOL, 4, { months: 10 }],
+  ["shorts-olive", "Garment-dyed shorts", "Shorts", "Olive", "#6b6a3c", "Saltmarsh", "Cotton", "Solid", "Relaxed", "32", 1990, "Summer", 9, { months: 19 }],
+  ["dress-teal", "Teal botanical dress", "Dress", "Teal", "#1f6f74", "Maison Iris", "Viscose", "Printed", "Regular", "M", 5290, "Spring,Summer", 5, { accents: ["#e8d9b0"], months: 9 }],
+  ["sneakers-white", "White leather sneakers", "Sneakers", "White", "#f5f5f3", "Altis", "Leather", "Solid", "Regular", "9", 6490, ALL, 48, { fav: true, months: 18 }],
+  ["loafers-brown", "Chestnut horsebit loafers", "Loafers", "Brown", "#6a4630", "Cobbler & Co", "Leather", "Solid", "Regular", "9", 7990, "Spring,Summer,Autumn", 16, { months: 21 }],
+  ["derbies-black", "Black derbies", "Dress shoes", "Black", "#1b1b1d", "Cobbler & Co", "Leather", "Solid", "Regular", "9", 8490, ALL, 13, { months: 27 }],
+  ["boots-tan", "Tan Chelsea boots", "Boots", "Brown", "#7a4f33", "Cobbler & Co", "Leather", "Solid", "Regular", "9", 8990, COLD, 24, { fav: true, months: 25 }],
+  ["heels-black", "Black slingback heels", "Heels", "Black", "#222226", "Maison Iris", "Leather", "Solid", "Regular", "7", 5990, ALL, 5, { months: 11 }],
+  ["jutti-gold", "Hand-stitched juttis", "Flats", "Camel", "#b08350", "Karwan Craft", "Leather", "Embroidered", "Regular", "9", 2490, ALL, 6, { months: 15, formality: 4 }],
+  ["sandals-brown", "Leather sandals", "Sandals", "Brown", "#6a4630", "Saltmarsh", "Leather", "Solid", "Regular", "9", 2290, "Summer", 12, { months: 20 }],
+  ["tote-canvas", "Canvas tote", "Tote", "Cream", "#e4d9c0", "Saltmarsh", "Canvas", "Solid", "Regular", "One", 1790, ALL, 26, { formality: 2, months: 16 }],
+  ["bag-burgundy", "Burgundy crossbody", "Crossbody", "Burgundy", "#6b2232", "Maison Iris", "Leather", "Solid", "Regular", "One", 6990, ALL, 9, { months: 10 }],
+  ["backpack-navy", "Navy day pack", "Backpack", "Navy", "#22304f", "Altis", "Canvas", "Solid", "Regular", "One", 3990, ALL, 31, { months: 22 }],
+  ["briefcase-brown", "Leather briefcase", "Briefcase", "Brown", "#64422d", "Cobbler & Co", "Leather", "Solid", "Regular", "One", 9990, ALL, 11, { months: 24 }],
+  ["belt-brown", "Brown leather belt", "Belt", "Brown", "#6a4630", "Cobbler & Co", "Leather", "Solid", "Regular", "34", 1990, ALL, 30, { months: 24 }],
+  ["belt-black", "Black leather belt", "Belt", "Black", "#1f1f22", "Cobbler & Co", "Leather", "Solid", "Regular", "34", 1990, ALL, 12, { formality: 4, months: 24 }],
+  ["scarf-check", "Check wool scarf", "Scarf", "Grey", "#8d9096", "Pinewood", "Wool", "Checked", "Regular", "One", 2290, COLD, 18, { accents: [COLORS.Burgundy], months: 23 }],
+  ["shawl-pashmina", "Ivory pashmina shawl", "Shawl", "Cream", "#e9dfca", "Karwan Craft", "Cashmere", "Embroidered", "Regular", "One", 14990, COLD, 4, { accents: [COLORS.Gold], months: 26 }],
+  ["beanie-red", "Red ribbed beanie", "Beanie", "Red", "#b3323a", "Altis", "Wool", "Textured", "Regular", "One", 990, "Winter", 9, { months: 13 }],
+  ["sunglasses-tort", "Tortoise sunglasses", "Sunglasses", "Brown", "#5a3a22", "Saltmarsh", "Blend", "Solid", "Regular", "One", 3490, HOT, 22, { months: 20 }],
+  ["tie-navy", "Navy striped tie", "Tie", "Navy", "#1f2b4a", "Field & Loom", "Silk", "Striped", "Regular", "One", 1890, ALL, 2, { accents: [COLORS.Gold], months: 27 }],
+  ["watch-tan", "Field watch, tan strap", "Watch", "Brown", "#7a5236", "Meridian", "Leather", "Solid", "Regular", "One", 8990, ALL, 44, { fav: true, months: 26 }],
+  ["watch-steel", "Steel dress watch", "Watch", "Silver", "#c3c6ca", "Meridian", "Metal", "Solid", "Regular", "One", 15990, ALL, 12, { formality: 4, months: 12 }],
+];
+export const DEMO_ITEMS = rows.map(([slug, name, subtype, colorName, colorHex, brand, material, pattern, fit, size, price, seasons, wears, o = {}]) => ({
+  slug, wears, months: o.months ?? 12,
+  values: {
+    name, subtype, category: SUBTYPES[subtype].category, colorName, colorHex, brand, material, pattern, fit, size, price: price * 100, seasons: seasons.split(","),
+    formality: o.formality ?? Math.round(SUBTYPES[subtype].formality), warmth: o.warmth ?? SUBTYPES[subtype].warmth, accents: o.accents ?? [], favourite: !!o.fav,
+    status: o.status ?? ("available" as const), notes: o.notes ?? "", stockImage: `/demo/${slug}.webp`,
+  },
+}));
+
+export const DEMO_WISHES: { slug: string; name: string; subtype: string; colorName: ColorFamily; colorHex: string; brand: string; material: string; pattern: string; price: number; notes: string }[] = [
+  { slug: "wish-loafer-black", name: "Black penny loafers", subtype: "Loafers", colorName: "Black", colorHex: "#1c1c1f", brand: "Cobbler & Co", material: "Leather", pattern: "Solid", price: 7490, notes: "For the office, instead of derbies." },
+  { slug: "wish-blazer-navy", name: "Navy travel blazer", subtype: "Blazer", colorName: "Navy", colorHex: "#24304e", brand: "Northline", material: "Blend", pattern: "Solid", price: 9990, notes: "On sale until the end of the month." },
+  { slug: "wish-shirt-pink", name: "Pale pink linen shirt", subtype: "Casual shirt", colorName: "Pink", colorHex: "#e8bcc4", brand: "Saltmarsh", material: "Linen", pattern: "Solid", price: 2790, notes: "" },
+  { slug: "wish-raincoat", name: "Olive rain shell", subtype: "Raincoat", colorName: "Olive", colorHex: "#5c6044", brand: "Altis", material: "Nylon", pattern: "Solid", price: 5490, notes: "Nothing I own handles proper rain." },
+];

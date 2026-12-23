@@ -1,0 +1,67 @@
+@import "tailwindcss";
+@import "@fontsource-variable/hanken-grotesk/wght.css";
+@import "@fontsource-variable/bodoni-moda/opsz.css";
+@import "@fontsource-variable/bodoni-moda/opsz-italic.css";
+
+@theme {
+  --color-wall: #eaedee;
+  --color-tile: #f4f6f6;
+  --color-paper: #fdfdfd;
+  --color-ink: #14161b;
+  --color-soft: #565c68;
+  --color-faint: #747a86;
+  --color-line: #d5dadd;
+  --color-chalk: #2b3fd0;
+  --color-chalk-soft: #e2e6fb;
+  --color-good: #20704a;
+  --color-warn: #8a5a00;
+  --color-warn-soft: #fbf0d9;
+  --color-bad: #b3261e;
+  --color-bad-soft: #fbe6e4;
+  --font-sans: "Hanken Grotesk Variable", system-ui, sans-serif;
+  --font-display: "Bodoni Moda Variable", "Bodoni 72", Didot, serif;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --shadow-lift: 0 18px 50px -18px rgb(20 22 27 / 0.32), 0 2px 8px rgb(20 22 27 / 0.06);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --breakpoint-xs: 26rem;
+}
+
+@layer base {
+  :root { color-scheme: light; -webkit-text-size-adjust: 100%; }
+  html { background: var(--color-wall); }
+  body { font-family: var(--font-sans); color: var(--color-ink); background: var(--color-wall); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button:not(:disabled), [role="button"], label[for], summary { cursor: pointer; }
+  ::selection { background: var(--color-chalk); color: #fff; }
+  :focus-visible { outline: 2px solid var(--color-chalk); outline-offset: 2px; border-radius: 2px; }
+  input, select, textarea { font: inherit; color: inherit; }
+  /* Under 16px, phones zoom into a field when it takes focus. */
+  @media (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }
+}
+
+@layer components {
+  .display { font-family: var(--font-display); font-optical-sizing: auto; font-weight: 400; letter-spacing: -0.022em; line-height: 1.02; }
+  /* The tailor's running stitch: marks what is active, and where things can be dropped. */
+  .stitch { background-image: linear-gradient(90deg, var(--color-chalk) 60%, transparent 0); background-size: 9px 1.5px; background-repeat: repeat-x; background-position: 0 100%; }
+  .stitch-box { border: 1.5px dashed color-mix(in oklab, var(--color-chalk) 55%, transparent); }
+  .field { width: 100%; border: 1px solid var(--color-line); background: var(--color-paper); border-radius: var(--radius-md); padding: 0.6rem 0.75rem; min-height: 2.75rem; transition: border-color 0.15s; }
+  .field:hover { border-color: #aab1b7; }
+  .field:focus { outline: none; border-color: var(--color-chalk); box-shadow: 0 0 0 3px var(--color-chalk-soft); }
+  .field[aria-invalid="true"] { border-color: var(--color-bad); }
+  select.field { appearance: none; padding-right: 2.1rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23565c68' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.8rem center; }
+  .no-bar { scrollbar-width: none; }
+  .no-bar::-webkit-scrollbar { display: none; }
+  .skeleton { background: linear-gradient(100deg, #dfe3e5 40%, #eef1f2 50%, #dfe3e5 60%); background-size: 220% 100%; animation: sheen 1.4s linear infinite; }
+  .rise { animation: rise 0.5s var(--ease-out) both; }
+}
+@keyframes sheen { to { background-position: -120% 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes sheet-in { from { transform: translateX(100%); } }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.985); } }
+@keyframes sew { to { background-position: 18px 100%; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
