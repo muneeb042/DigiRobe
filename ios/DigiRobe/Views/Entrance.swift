@@ -55,7 +55,7 @@ struct AuthForm: View {
                     if mode == .signup { Labeled(label: "Name", error: error?.fields["name"]) { TextField("What to call you", text: $name).textContentType(.givenName).boxed(bad: error?.fields["name"] != nil) } }
                     Labeled(label: "Email", error: error?.fields["email"]) { TextField("you@example.com", text: $email).textContentType(.username).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().boxed(bad: error?.fields["email"] != nil).accessibilityIdentifier("email") }
                     Labeled(label: "Password", hint: mode == .signup ? "At least 10 characters. A few unrelated words work well." : nil, error: error?.fields["password"]) {
-                        SecureField("Password", text: $password).textContentType(mode == .signup ? .newPassword : .password).submitLabel(.go).onSubmit { if ready { Task { await go() } } }.boxed(bad: error?.fields["password"] != nil).accessibilityIdentifier("password")
+                        SecureField("Password", text: $password).textContentType(API.scripted ? nil : mode == .signup ? .newPassword : .password).submitLabel(.go).onSubmit { if ready { Task { await go() } } }.boxed(bad: error?.fields["password"] != nil).accessibilityIdentifier("password")
                     }
                     WorkButton(action: go) { Text(mode == .signup ? "Create account" : "Sign in") }.buttonStyle(.ink(wide: true)).disabled(!ready).accessibilityIdentifier("submit")
                     Button(mode == .signup ? "I already have an account" : "I need an account") { mode = mode == .signup ? .signin : .signup; error = nil }.buttonStyle(.quiet)

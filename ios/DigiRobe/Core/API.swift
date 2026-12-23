@@ -45,6 +45,14 @@ final class API: @unchecked Sendable {
         #endif
         return live
     }
+    /// True only while the journeys drive the app: the simulator's strong-password cover hides what they type.
+    static var scripted: Bool {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "api-base") != nil
+        #else
+        return false
+        #endif
+    }
     let session: URLSession
     private let lock = NSLock()
     private var _token: String?
