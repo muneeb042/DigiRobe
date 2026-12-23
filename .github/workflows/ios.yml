@@ -51,7 +51,7 @@ jobs:
           curl -s --retry 20 --retry-connrefused --retry-delay 1 localhost:3000/privacy > /dev/null
           ok=0
           xcodebuild test-without-building -project ios/DigiRobe.xcodeproj -scheme DigiRobe -destination "id=$id" ${{ matrix.only }} -derivedDataPath build -resultBundlePath result.xcresult -test-timeouts-enabled YES -maximum-test-execution-time-allowance 420 > test.log 2>&1 < /dev/null || ok=$?
-          grep -E "error:|Test Case|KNOWN|CLOTHES|TEST EXEC|Executed" test.log | sort -u | head -80
+          grep -E "error:|Test Case|COATS|KNOWN|CLOTHES|TEST EXEC|Executed" test.log | sort -u | head -80
           [ $ok = 0 ] || { tail -30 test.log; tail -20 next.log; exit 1; }
       - name: Collect screenshots
         if: always()

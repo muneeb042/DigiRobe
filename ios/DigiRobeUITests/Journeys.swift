@@ -9,6 +9,7 @@ final class Journeys: XCTestCase {
         app.launchArguments = ["-api-base", ProcessInfo.processInfo.environment["API_BASE"] ?? "http://localhost:3000", "-fresh-start", "YES", "-AppleLocale", "en_IN", "-AppleLanguages", "(en)"]
         app.launch()
     }
+    override func tearDown() { if (testRun?.failureCount ?? 0) > 0 { shot("99-failed-\(name.filter(\.isNumber))") } }
     private func shot(_ name: String) {
         Thread.sleep(forTimeInterval: 1.6)
         let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
@@ -51,6 +52,8 @@ final class Journeys: XCTestCase {
         }
         let coat = app.buttons["Camel overcoat"].firstMatch
         XCTAssertTrue(coat.waitForExistence(timeout: 8))
+        print("COATS", app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Camel overcoat'")).allElementsBoundByIndex.map { "\($0.elementType.rawValue) \($0.frame)" })
+        shot("19-before-drag")
         let from = coat.frame
         coat.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).press(forDuration: 0.1, thenDragTo: coat.coordinate(withNormalizedOffset: .init(dx: 0.9, dy: 0.8)))
         XCTAssertNotEqual(from.midX, coat.frame.midX, accuracy: 5, "dragging moves the piece")
