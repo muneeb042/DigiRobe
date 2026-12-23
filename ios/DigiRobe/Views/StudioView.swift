@@ -154,30 +154,41 @@ struct CanvasView: View {
     }
     private var board: some View {
         GroundView(key: ground).aspectRatio(0.8, contentMode: .fit)
-            .overlay { GeometryReader { g in
-                ForEach(pieces) { p in
-                    if let item = app.index[p.itemId] {
-                        RemotePicture(path: item.image, pixels: 700).frame(width: p.w * g.size.width).fixedSize(horizontal: false, vertical: true)
-                            .shadow(color: .black.opacity(0.14), radius: 5, y: 4)
-                            .overlay { if picked == p.itemId { Rectangle().strokeBorder(Ink.chalk, style: .init(lineWidth: 1.5, dash: [5, 4])).padding(-5) } }
-                            .contentShape(.rect)
-                            .rotationEffect(.degrees(p.rotation)).position(x: p.x * g.size.width, y: p.y * g.size.height).zIndex(Double(p.z))
-                            .onTapGesture { picked = picked == p.itemId ? nil : p.itemId }
-                            .gesture(move(p.itemId, g.size))
-                            .accessibilityElement(children: .ignore).accessibilityLabel(item.name).accessibilityAddTraits(picked == p.itemId ? [.isButton, .isSelected] : .isButton)
-                            .accessibilityAction(named: "Move up") { nudge(p.itemId, 0, -0.05) }.accessibilityAction(named: "Move down") { nudge(p.itemId, 0, 0.05) }.accessibilityAction(named: "Move left") { nudge(p.itemId, -0.05, 0) }.accessibilityAction(named: "Move right") { nudge(p.itemId, 0.05, 0) }.accessibilityAction(named: "Remove") { remove(p.itemId) }
-                    }
-                }
-                if pieces.isEmpty { VStack(spacing: 8) { Image(systemName: "hand.tap").font(.system(size: 26, weight: .light)); Text("Tap a piece below, or drag it here").font(.text(15)) }.foregroundStyle(Ink.soft).frame(maxWidth: .infinity, maxHeight: .infinity) }
-            }.simultaneousGesture(resize).coordinateSpace(.named("board")) }
-            .clipShape(.rect(cornerRadius: 8)).background { Color.clear.contentShape(.rect).onTapGesture { picked = nil } }
+            .overlay { surface }
+            .clipShape(.rect(cornerRadius: 8))
+            .contentShape(.rect)
+            .onTapGesture { picked = nil }
             .dropDestination(for: String.self) { ids, at in
                 guard let id = ids.first, app.index[id] != nil, side.width > 0 else { return false }
                 add(id, at: .init(x: at.x / side.width, y: at.y / side.height))
                 return true
             }
             .onGeometryChange(for: CGSize.self) { $0.size } action: { side = $0 }
-            .accessibilityIdentifier("board")
+    }
+    private var surface: some View {
+        GeometryReader { g in
+            ZStack {
+                Color.clear
+                ForEach(pieces) { p in piece(p, g.size) }
+                if pieces.isEmpty { VStack(spacing: 8) { Image(systemName: "hand.tap").font(.system(size: 26, weight: .light)); Text("Tap a piece below, or drag it here").font(.text(15)) }.foregroundStyle(Ink.soft) }
+            }.contentShape(.rect).simultaneousGesture(resize)
+        }.coordinateSpace(.named("board"))
+    }
+    @ViewBuilder private func piece(_ p: Placed, _ size: CGSize) -> some View {
+        if let item = app.index[p.itemId] {
+            let id = p.itemId, on = picked == id
+            BoardPiece(item: item, width: p.w * size.width, chosen: on)
+                .rotationEffect(.degrees(p.rotation))
+                .onTapGesture { picked = on ? nil : id }
+                .gesture(move(id, size))
+                .accessibilityAction(named: "Move up") { nudge(id, 0, -0.05) }
+                .accessibilityAction(named: "Move down") { nudge(id, 0, 0.05) }
+                .accessibilityAction(named: "Move left") { nudge(id, -0.05, 0) }
+                .accessibilityAction(named: "Move right") { nudge(id, 0.05, 0) }
+                .accessibilityAction(named: "Remove") { remove(id) }
+                .position(x: p.x * size.width, y: p.y * size.height)
+                .zIndex(Double(p.z))
+        }
     }
     private func move(_ id: String, _ size: CGSize) -> some Gesture {
         DragGesture(minimumDistance: 3, coordinateSpace: .named("board"))
@@ -243,6 +254,20 @@ struct CanvasView: View {
         picked = id
     }
     private func step(_ from: inout [[Placed]], _ to: inout [[Placed]]) { guard let p = from.popLast() else { return }; to.append(pieces); withAnimation(.snappy(duration: 0.2)) { pieces = p }; dirty = true; if let picked, !p.contains(where: { $0.itemId == picked }) { self.picked = nil } }
+}
+private struct BoardPiece: View {
+    var item: Garment
+    var width: CGFloat
+    var chosen: Bool
+    var body: some View {
+        RemotePicture(path: item.image, pixels: 700).frame(width: width).fixedSize(horizontal: false, vertical: true)
+            .shadow(color: .black.opacity(0.14), radius: 5, y: 4)
+            .overlay { if chosen { Rectangle().strokeBorder(Ink.chalk, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])).padding(-5) } }
+            .contentShape(.rect)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(item.name)
+            .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
+    }
 }
 struct LookDetails: View {
     @Environment(AppModel.self) private var app
