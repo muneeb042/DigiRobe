@@ -33,7 +33,7 @@ export function LookCard({ idea, verdict: initial = 0, compact }: { idea: Idea; 
   };
   return (
     <article className={clsx("rounded-md bg-paper", compact ? "" : "sm:grid sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]")} data-testid="look-card">
-      <AutoFlatlay itemIds={ids} className="rounded-b-none! sm:rounded-md!" label={`${idea.title}: ${items.map((g) => g.name).join(", ")}`} />
+      <div className="flex items-center rounded-md bg-tile"><AutoFlatlay itemIds={ids} className="w-full" label={`${idea.title}: ${items.map((g) => g.name).join(", ")}`} /></div>
       <div className="flex min-w-0 flex-col p-4 sm:p-5">
         <h3 className="display text-[1.5rem] leading-[1.1]">{idea.title}</h3>
         <ul className="mt-2.5 grid gap-1.5 text-[14px] text-soft">{idea.why.map((w) => <li key={w}>{w}</li>)}</ul>

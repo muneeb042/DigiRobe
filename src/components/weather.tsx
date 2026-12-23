@@ -19,5 +19,5 @@ export function useTemp() {
 export function WeatherChip({ w, small }: { w: DayWeather; small?: boolean }) {
   const t = useTemp(), { Icon, text } = describe(w.code);
   const est = w.source === "estimate";
-  return <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-soft tabular-nums" title={est ? "A seasonal estimate, not a forecast" : `${text}, ${w.rain}% chance of rain`}><Icon className={small ? "size-3.5" : "size-4.5"} strokeWidth={1.6} aria-hidden />{est && <span aria-label="about">~</span>}<span>{t(w.high)}<span className="text-faint"> {t(w.low)}</span></span></span>;
+  return <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-soft tabular-nums" title={est ? "A seasonal estimate, not a forecast" : `${text}, ${w.rain}% chance of rain`}><Icon className={small ? "size-3.5" : "size-4.5"} strokeWidth={1.6} aria-hidden />{est && <span aria-label="about">~</span>}<span>{t(w.high)}<span className="text-faint"> / {t(w.low)}</span></span></span>;
 }

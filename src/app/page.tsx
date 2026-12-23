@@ -27,7 +27,7 @@ export default async function Landing() {
       <main>
         <section className="px-5 pt-8 text-center sm:px-10 sm:pt-12">
           <h1 className="display rise mx-auto max-w-[13ch] text-[clamp(3rem,9vw,7.25rem)] leading-[0.94]">Everything you own, <em>ready to wear</em></h1>
-          <p className="rise mx-auto mt-6 max-w-[46ch] text-[17px] text-soft [animation-delay:.08s]">Put your wardrobe online, build outfits on a canvas, plan your week, and get styling ideas made only from your own clothes.</p>
+          <p className="rise mx-auto mt-8 max-w-[46ch] text-[17px] text-soft [animation-delay:.08s]">Put your wardrobe online, build outfits on a canvas, plan your week, and get styling ideas made only from your own clothes.</p>
           <div className="rise mt-8 flex flex-wrap justify-center gap-3 [animation-delay:.16s]"><LinkButton href="/signup" size="lg">Start your wardrobe</LinkButton>{env.demoOn && <DemoButton look="line">Try the demo</DemoButton>}</div>
         </section>
         <section aria-hidden className="relative mt-12 sm:mt-16">

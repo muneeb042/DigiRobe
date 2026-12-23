@@ -134,7 +134,14 @@ export function isComplete(ps: Piece[]) {
   return once && covered && slots.includes("shoes");
 }
 
-export function suggest(all: Piece[], req: StyleRequest, ctx: StyleContext): Suggestion[] {
+export function suggest(all: Piece[], req: StyleRequest, given: StyleContext): Suggestion[] {
+  // Clothes are scored before a bag, watch or belt is added, so "worn lately" and
+  // "turned down" have to match on the clothes alone as well.
+  const known = new Map(all.map((p) => [p.id, p]));
+  const clothes = (sig: string) => { const ps = sig.split("+").map((id) => known.get(id)); return ps.every((p): p is Piece => !!p) ? core(ps) : sig; };
+  const wornOn = new Map(given.wornOn);
+  for (const [sig, day] of given.wornOn) { const k = clothes(sig); if ((wornOn.get(k) ?? "") < day) wornOn.set(k, day); }
+  const ctx: StyleContext = { ...given, wornOn, taste: { ...given.taste, rejected: new Set([...given.taste.rejected].flatMap((s) => [s, clothes(s)])) } };
   const r = { ...req, weather: req.weather ?? (req.season ? seasonTemp[req.season] : null) };
   const must = (r.include ?? []).map((id) => all.find((p) => p.id === id)).filter((p): p is Piece => !!p);
   const mustIds = new Set(must.map((p) => p.id));
@@ -200,7 +207,7 @@ export function suggest(all: Piece[], req: StyleRequest, ctx: StyleContext): Sug
     const [pick] = candidates.splice(bi, 1);
     const done = finish(pick.ps, r, ctx, must, bySlot, uses);
     const sig = signature(done.map((p) => p.id));
-    if (seen.has(sig) || ctx.taste.rejected.has(sig) || picked.some((x) => core(x.ps) === core(done))) continue;
+    if (seen.has(sig) || ctx.taste.rejected.has(sig) || ctx.taste.rejected.has(core(done)) || picked.some((x) => core(x.ps) === core(done))) continue;
     seen.add(sig);
     done.forEach((p) => uses.set(p.id, (uses.get(p.id) ?? 0) + 1));
     picked.push({ ps: done, score: pick.score });

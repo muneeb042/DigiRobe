@@ -8,3 +8,5 @@ public/ort
 next-env.d.ts
 .vercel
 test-results
+
+supabase/functions/*/config.ts

@@ -85,7 +85,11 @@ function dropSpecks(a: Float32Array, w: number, h: number) {
     sizes.push(n);
   }
   const min = Math.max(...sizes) * 0.02;
-  for (let i = 0; i < a.length; i++) if (seen[i] && sizes[seen[i]] < min) a[i] = 0;
+  // Soft pixels only count as an edge when they sit within a few pixels of a kept part.
+  let near = new Uint8Array(w * h);
+  for (let i = 0; i < a.length; i++) if (seen[i] && sizes[seen[i]] >= min) near[i] = 1;
+  for (let r = 0; r < 4; r++) { const next = near.slice(); for (let i = 0; i < near.length; i++) if (near[i]) { const x = i % w; if (x > 0) next[i - 1] = 1; if (x < w - 1) next[i + 1] = 1; if (i >= w) next[i - w] = 1; if (i + w < near.length) next[i + w] = 1; } near = next; }
+  for (let i = 0; i < a.length; i++) if (!near[i]) a[i] = 0;
 }
 
 export async function cutOut(src: HTMLCanvasElement): Promise<Cutout> {

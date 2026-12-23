@@ -27,6 +27,8 @@ const PRESETS: Preset[] = [
   { name: "Presentation day", slugs: ["blazer-navy", "shirt-white", "trousers-grey", "derbies-black", "belt-black", "tie-navy", "watch-steel"], occasions: ["Meeting"], tags: ["formal"], in: ["Work week"] },
   { name: "Airport uniform", slugs: ["bomber-olive", "tee-black", "jeans-black", "sneakers-white", "backpack-navy"], occasions: ["Travel"], tags: ["easy"] },
 ];
+/** Pieces shown first in "newest". The rest are mixed so categories do not clump. */
+const FRONT = ["coat-camel", "tee-breton", "boots-tan", "pheran-plum", "jeans-indigo", "blazer-navy", "bag-burgundy", "cable-cream", "dress-teal", "sneakers-white", "shirt-flannel", "watch-tan"];
 /** A small generator with a fixed seed, so each demo looks the same. */
 const random = (seed: number) => () => ((seed = (seed * 48271) % 2147483647) / 2147483647);
 
@@ -42,7 +44,7 @@ export async function createDemo(today: string) {
       about: "I walk a lot, feel the cold, and like one good texture per outfit.", place: "Srinagar, Jammu and Kashmir, India", latitude: 34.08, longitude: 74.8, onboardedAt: new Date(),
     });
     const start = Date.now();
-    const rows = await tx.insert(t.items).values(DEMO_ITEMS.map((d, i) => ({ ...d.values, userId, purchasedOn: addDays(today, -Math.round(d.months * 30.4) - (i % 9)), createdAt: new Date(start - (DEMO_ITEMS.length - i) * 36e5 * 20) }))).returning({ id: t.items.id });
+    const rows = await tx.insert(t.items).values(DEMO_ITEMS.map((d, i) => ({ ...d.values, userId, purchasedOn: addDays(today, -Math.round(d.months * 30.4) - (i % 9)), createdAt: new Date(start - (FRONT.includes(d.slug) ? FRONT.indexOf(d.slug) : FRONT.length + ((i * 23) % DEMO_ITEMS.length)) * 36e5 * 20) }))).returning({ id: t.items.id });
     const id = new Map(DEMO_ITEMS.map((d, i) => [d.slug, rows[i].id]));
     const sub = new Map(DEMO_ITEMS.map((d) => [d.slug, d.values.subtype]));
 

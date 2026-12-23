@@ -33,11 +33,12 @@ export function evaluate(c: Piece, closet: Piece[], ctx: StyleContext, price: nu
   const same = closet.filter((p) => p.subtype === c.subtype);
   const duplicates = same.map((p) => ({ id: p.id, name: p.name, close: isDuplicate(p, c), d: labDistance(p.colorHex, c.colorHex) })).filter((p) => p.close || p.d < 24).sort((a, b) => a.d - b.d).slice(0, 4).map(({ d: _d, ...x }) => x);
   const close = duplicates.filter((d) => d.close).length;
-  const newOutfits = countOutfits(c, closet);
   const peers = closet.filter((p) => slotOf(p.subtype) === slotOf(c.subtype)).map((p) => countOutfits(p, closet));
   const typical = peers.length ? peers.reduce((a, b) => a + b, 0) / peers.length : 0;
   const gap = findGaps(closet).find((g) => g.subtypes.includes(c.subtype) && (!g.colors || g.colors.includes(c.colorName)));
   const combos = suggest([...closet, c], { count: 4, occasion: "Everyday", formality: c.formality, season: c.seasons[0] ?? "Autumn", include: [c.id] }, ctx);
+  // The count is strict about dress level, so it can miss a mix the stylist would still suggest.
+  const newOutfits = Math.max(countOutfits(c, closet), combos.length);
   const reasons: Verdict["reasons"] = [];
   let score = 50;
   if (newOutfits >= Math.max(8, typical * 0.9)) { score += 18; reasons.push({ good: true, text: `Opens up ${newOutfits} new outfits with what you own.` }); }

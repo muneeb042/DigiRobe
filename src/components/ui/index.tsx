@@ -91,7 +91,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
 export const useUi = () => useContext(Ui)!;
 
 export function PageHead({ title, sub, children }: { title: ReactNode; sub?: ReactNode; children?: ReactNode }) {
-  return <header className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 md:mb-9"><div className="min-w-0"><h1 className="display text-[2.35rem] md:text-[3.1rem]">{title}</h1>{sub && <p className="mt-2 max-w-[56ch] text-soft">{sub}</p>}</div>{children && <div className="flex flex-wrap items-center gap-2">{children}</div>}</header>;
+  return <header className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 md:mb-9"><div className="min-w-0"><h1 className="display text-[2.35rem] md:text-[3.1rem]">{title}</h1>{sub && <p className="mt-3 max-w-[56ch] text-soft">{sub}</p>}</div>{children && <div className="flex flex-wrap items-center gap-2">{children}</div>}</header>;
 }
 export function Empty({ art, title, children, action }: { art?: ReactNode; title: string; children?: ReactNode; action?: ReactNode }) {
   return <div className="stitch-box rise mx-auto flex w-full flex-col items-center rounded-lg px-6 py-14 text-center">{art}<h2 className="display mt-5 text-[1.7rem]">{title}</h2>{children && <div className="mt-2 max-w-[44ch] text-soft">{children}</div>}{action && <div className="mt-6 flex flex-wrap justify-center gap-2">{action}</div>}</div>;

@@ -12,7 +12,7 @@ import { ownImage, sweepImages } from "./images";
 import { styleContext } from "./stylist";
 
 export const wishInput = garmentInput.extend({
-  price: z.number().int().min(0).max(1e11).nullish(),
+  price: z.number().int().min(0).max(2e9, "That price is too large").nullish(),
   url: z.union([z.literal(""), z.url({ protocol: /^https?$/, error: "Links start with http:// or https://" }).max(1000)]).default(""),
 });
 export type WishView = Omit<Wish, "userId" | "createdAt"> & { image: string; result: Verdict };

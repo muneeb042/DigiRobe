@@ -30,7 +30,7 @@ export const garmentInput = z.object({
 });
 export const itemInput = garmentInput.extend({
   size: z.string().trim().max(20).default(""),
-  price: z.number().int("Prices need at most two decimals").min(0, "A price cannot be negative").max(1e11).nullish(),
+  price: z.number().int("Prices need at most two decimals").min(0, "A price cannot be negative").max(2e9, "That price is too large").nullish(),
   purchasedOn: day.nullish(),
   originalImageId: z.uuid().nullish(),
   priorWears: z.number().int().min(0).max(5000).default(0),

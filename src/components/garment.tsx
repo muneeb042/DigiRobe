@@ -51,5 +51,5 @@ export function GarmentTile({ item, onOpen, onFav, note, eager }: { item: Garmen
   );
 }
 export function Thumb({ item, className }: { item: Garment; className?: string }) {
-  return <span className={clsx("grid aspect-square shrink-0 place-items-center overflow-hidden rounded-md bg-tile", className)}><Pic src={item.image} alt={item.name} className="size-full object-contain p-[10%]" /></span>;
+  return <span className={clsx("relative block aspect-square shrink-0 overflow-hidden rounded-md bg-tile", className)}><Pic src={item.image} alt={item.name} className="absolute inset-0 size-full object-contain p-[10%]" /></span>;
 }

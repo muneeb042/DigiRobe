@@ -46,6 +46,7 @@ export function PlanDialog({ open, onClose, day: startDay, outfitId: startOutfit
   };
   return (
     <Dialog open={open} onClose={onClose} title={entry ? "Change plan" : "Plan an outfit"} wide footer={<>{past && entry?.status !== "worn" && <Button look="line" disabled={!outfitId} busy={busy === "plan"} onClick={() => save(true)}><Check className="size-4" aria-hidden />{day === today ? "Wearing it now" : "I wore this"}</Button>}{(!past || day === today || entry) && <Button disabled={!outfitId && !entry} busy={busy === "plan"} onClick={() => save(false)}>{entry ? "Save" : "Add to calendar"}</Button>}</>}>
+      <div className="mb-4 flex flex-wrap gap-2">{[0, 1, 2].map((n) => <Chip key={n} on={day === addDays(today, n)} onClick={() => setDay(addDays(today, n))}>{n === 0 ? "Today" : n === 1 ? "Tomorrow" : fmt(addDays(today, 2), { weekday: "long" })}</Chip>)}</div>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Day">{(p) => <input {...p} type="date" required className="field" value={day} min={addDays(today, -700)} max={addDays(today, 700)} onChange={(e) => e.target.value && setDay(e.target.value)} />}</Field>
         <Field label="Occasion">{(p) => <><input {...p} list="occasions" className="field" value={occasion} maxLength={40} onChange={(e) => setOccasion(e.target.value)} /><datalist id="occasions">{OCCASIONS.map((o) => <option key={o} value={o} />)}</datalist></>}</Field>
@@ -54,7 +55,6 @@ export function PlanDialog({ open, onClose, day: startDay, outfitId: startOutfit
       <div className="mt-5 flex items-end justify-between gap-4"><h3 className="text-[13px] font-medium">Outfit</h3>{looks.length > 6 && <input type="search" aria-label="Search outfits" placeholder="Search outfits" className="field h-9 min-h-0 max-w-52 py-1 text-[14px]" value={q} onChange={(e) => setQ(e.target.value)} />}</div>
       {looks.length ? <div role="radiogroup" aria-label="Outfit" className="mt-2.5 grid max-h-[22rem] grid-cols-3 gap-3 overflow-y-auto p-0.5 sm:grid-cols-4">{list.map((l) => <button key={l.id} type="button" role="radio" aria-checked={l.id === outfitId} onClick={() => { setOutfit(l.id); if (!entry && l.occasions[0]) setOccasion(l.occasions[0]); }} className="text-left"><Flatlay pieces={l.pieces} background={l.background} className={clsx("outline-2 outline-offset-1", l.id === outfitId ? "outline-chalk" : "outline-transparent")} /><span className="mt-1.5 block truncate text-[13px]">{l.name}</span></button>)}</div> : <p className="mt-2 text-soft">Save an outfit in the studio first, then plan it here.</p>}
       <Field label="Notes" optional className="mt-5">{(p) => <input {...p} className="field" maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} />}</Field>
-      <div className="mt-3 flex flex-wrap gap-2">{[0, 1, 2].map((n) => <Chip key={n} on={day === addDays(today, n)} onClick={() => setDay(addDays(today, n))}>{n === 0 ? "Today" : n === 1 ? "Tomorrow" : fmt(addDays(today, 2), { weekday: "long" })}</Chip>)}</div>
     </Dialog>
   );
 }

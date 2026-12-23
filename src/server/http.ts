@@ -8,9 +8,12 @@ type Ctx<P> = { req: NextRequest; params: P; user: SessionUser };
 type PublicCtx<P> = Omit<Ctx<P>, "user">;
 type RouteArg = { params: Promise<Record<string, string>> };
 
-/** State-changing requests must come from this site. Cookies are SameSite=Lax as well. */
+/** State-changing requests must come from this site: browsers say so in Sec-Fetch-Site, older ones in Origin. Cookies are SameSite=Lax as well. */
 function checkOrigin(req: NextRequest) {
   if (req.method === "GET" || req.method === "HEAD") return;
+  const site = req.headers.get("sec-fetch-site");
+  if (site === "same-origin") return;
+  if (site) throw new AppError(403, "This request did not come from the app.");
   const origin = req.headers.get("origin");
   const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
   if (!origin || !host || !URL.canParse(origin) || new URL(origin).host !== host) throw new AppError(403, "This request did not come from the app.");
