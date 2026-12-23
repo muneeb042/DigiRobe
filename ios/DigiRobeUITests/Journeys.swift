@@ -1,0 +1,107 @@
+import XCTest
+
+/// Walks through the app against a real server on the same machine.
+final class Journeys: XCTestCase {
+    var app: XCUIApplication!
+    override func setUp() {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = ["-api-base", ProcessInfo.processInfo.environment["API_BASE"] ?? "http://localhost:3000", "-fresh-start", "YES", "-AppleLocale", "en_IN", "-AppleLanguages", "(en)"]
+        app.launch()
+    }
+    private func shot(_ name: String) {
+        Thread.sleep(forTimeInterval: 1.6)
+        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        a.name = name; a.lifetime = .keepAlways
+        add(a)
+    }
+    private func tap(_ e: XCUIElement, _ wait: TimeInterval = 15, file: StaticString = #filePath, line: UInt = #line) { XCTAssertTrue(e.waitForExistence(timeout: wait), "\(e) is missing", file: file, line: line); if !e.isHittable { app.swipeUp() }; e.tap() }
+    private func seen(_ text: String, _ wait: TimeInterval = 15, file: StaticString = #filePath, line: UInt = #line) { XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.waitForExistence(timeout: wait), "\(text) is missing", file: file, line: line) }
+    private func tab(_ n: String) { tap(app.tabBars.buttons[n]) }
+    private func sample() { tap(app.buttons["sample"]); XCTAssertTrue(app.tabBars.buttons["Closet"].waitForExistence(timeout: 40)) }
+    private func type(_ e: XCUIElement, _ text: String) { tap(e); e.typeText(text) }
+    private func closeSheet() { app.buttons["Close"].firstMatch.tap() }
+
+    func test1_ScreensOfTheSampleWardrobe() {
+        shot("00-start")
+        sample()
+        seen("Today’s idea"); shot("01-today")
+        app.swipeUp(); shot("02-today-lower")
+        tab("Closet"); seen("54 pieces"); shot("03-closet")
+        app.scrollViews.buttons["Camel overcoat, Maison Iris, favourite"].firstMatch.tap(); seen("Per wear"); shot("04-piece"); closeSheet()
+        tab("Studio"); seen("Airport uniform"); shot("05-studio")
+        tab("Stylist"); shot("06-stylist")
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'five smart-casual'")).firstMatch)
+        seen("outfits from your closet", 40); shot("07-stylist-answer")
+        tab("Calendar"); shot("08-calendar")
+        app.buttons["Week"].firstMatch.tap(); shot("09-week")
+        app.buttons["History"].firstMatch.tap(); shot("10-history")
+        tab("Today"); app.swipeDown(); app.swipeDown(); tap(app.buttons["you"]); shot("11-you")
+        for (n, t) in [("Numbers", "Paid in total"), ("Wishlist", "What your closet is missing"), ("My style", "How you like to dress"), ("Account", "Privacy policy")] {
+            tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", n)).firstMatch); seen(t); shot("12-\(n)"); app.navigationBars.buttons.element(boundBy: 0).tap()
+        }
+    }
+    func test2_ComposeAndPlanAnOutfit() {
+        sample(); tab("Studio"); tap(app.buttons["new-outfit"])
+        for n in ["Add Camel overcoat", "Add Tan Chelsea boots", "Add Indigo straight jeans"] {
+            let b = app.buttons[n]
+            var tries = 0
+            while !(b.exists && b.isHittable) && tries < 12 { app.scrollViews.element(boundBy: 1).swipeLeft(); tries += 1 }
+            tap(b)
+        }
+        let coat = app.buttons["Camel overcoat"].firstMatch
+        XCTAssertTrue(coat.waitForExistence(timeout: 8))
+        let from = coat.frame
+        coat.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).press(forDuration: 0.1, thenDragTo: coat.coordinate(withNormalizedOffset: .init(dx: 0.9, dy: 0.8)))
+        XCTAssertNotEqual(from.midX, coat.frame.midX, accuracy: 5, "dragging moves the piece")
+        app.buttons["Undo"].tap(); Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(from.midX, coat.frame.midX, accuracy: 3, "undo puts it back")
+        app.buttons["Auto-arrange"].tap(); shot("20-canvas")
+        tap(app.buttons["canvas-next"]); type(app.textFields["outfit-name"], "Test outfit"); shot("21-name")
+        tap(app.buttons["save-outfit"]); seen("Test outfit"); 
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Test outfit'")).firstMatch); shot("22-outfit")
+        tap(app.buttons["Plan"].firstMatch); shot("23-plan"); tap(app.buttons["save-plan"]); Thread.sleep(forTimeInterval: 2)
+        closeSheet(); tab("Calendar"); seen("Test outfit"); shot("24-planned")
+        tap(app.buttons["I wore it"].firstMatch); seen("Worn"); shot("25-worn")
+    }
+    /// Needs a picture in the simulator's photo library.
+    func test3_AddAPieceFromAPhoto() throws {
+        sample(); tab("Closet"); tap(app.buttons["add-pieces"]); shot("30-add")
+        tap(app.buttons["choose-photos"])
+        let first = app.images.matching(NSPredicate(format: "identifier == 'PXGGridLayout-Info'")).firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 30), "the photo picker opens")
+        first.tap(); shot("31-picker"); tap(app.buttons["Add"].firstMatch)
+        XCTAssertTrue(app.buttons["save-piece"].waitForExistence(timeout: 40))
+        let ready = NSPredicate(format: "isEnabled == true")
+        expectation(for: ready, evaluatedWith: app.buttons["save-piece"]); waitForExpectations(timeout: 60)
+        shot("32-read")
+        chooseType("Outerwear", "Bomber")
+        type(app.textFields["name"], "Test bomber"); app.swipeUp()
+        tap(app.buttons["save-piece"]); seen("55 pieces", 30); seen("Test bomber"); shot("33-saved")
+    }
+    private func chooseType(_ group: String, _ kind: String) {
+        let menu = app.buttons["type"].firstMatch
+        if !menu.isHittable { app.swipeUp() }
+        tap(menu); tap(app.buttons[group].firstMatch); tap(app.buttons[kind].firstMatch)
+    }
+    func test4_RegisterUseAndDeleteAnAccount() {
+        let email = "ios-\(Int(Date().timeIntervalSince1970))@example.com"
+        tap(app.buttons["create-account"]); type(app.textFields["What to call you"], "Asha"); type(app.textFields["email"], email)
+        type(app.secureTextFields["password"], "short"); tap(app.buttons["submit"]); seen("Use at least 10 characters"); shot("40-signup")
+        type(app.secureTextFields["password"], "maple river lantern"); tap(app.buttons["submit"])
+        seen("How do you like to dress?", 30); shot("41-onboarding")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Minimal'")).firstMatch); tap(app.buttons["Continue"]); tap(app.buttons["Navy"]); shot("42-colours"); tap(app.buttons["Continue"]); shot("43-place"); tap(app.buttons["Open my wardrobe"])
+        seen("Let’s fill the rail", 30); shot("44-empty")
+        tap(app.buttons["Add your first pieces"]); tap(app.buttons["no-photo"]); chooseType("Tops", "Shirt"); type(app.textFields["name"], "White shirt"); type(app.textFields["price"], "1500"); app.swipeUp(); tap(app.buttons["save-piece"])
+        XCTAssertTrue(app.tabBars.buttons["Closet"].waitForExistence(timeout: 20)); tab("Closet"); seen("1 piece")
+        // Signed in again after the app is closed and opened.
+        app.launchArguments.removeAll { $0 == "-fresh-start" || $0 == "YES" }
+        app.terminate(); app.launch(); tab("Closet"); seen("White shirt")
+        tab("Today"); tap(app.buttons["you"]); tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Account'")).firstMatch)
+        app.swipeUp(); app.swipeUp(); tap(app.buttons["delete-account"]); shot("45-delete")
+        type(app.secureTextFields["Password"], "wrong password"); tap(app.buttons["delete-everything"]); seen("Your password is not right")
+        app.secureTextFields["Password"].tap(); app.secureTextFields["Password"].typeText("maple river lantern"); tap(app.buttons["delete-everything"])
+        XCTAssertTrue(app.buttons["create-account"].waitForExistence(timeout: 30))
+        tap(app.buttons["sign-in"]); type(app.textFields["email"], email); type(app.secureTextFields["password"], "maple river lantern"); tap(app.buttons["submit"]); seen("do not match an account")
+    }
+}

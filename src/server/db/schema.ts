@@ -51,6 +51,8 @@ export const profiles = pgTable("style_profiles", {
   latitude: doublePrecision("latitude"),
   longitude: doublePrecision("longitude"),
   onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
+  /** Whether clothes and photos may be sent to the AI model. Null until asked. The iPhone app sends nothing until this is true. */
+  aiConsent: boolean("ai_consent"),
 }).enableRLS();
 
 export const images = pgTable("images", {

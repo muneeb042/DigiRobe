@@ -1,0 +1,1 @@
+ALTER TABLE "style_profiles" ADD COLUMN "ai_consent" boolean;

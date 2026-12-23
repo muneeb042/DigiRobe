@@ -58,9 +58,9 @@ const Seen = z.object({
 });
 
 /** Tags a photo with Claude when a key is set, and always measures the colour from the pixels. */
-export async function tagImage(cutout: Buffer): Promise<Tags> {
+export async function tagImage(cutout: Buffer, useModel = true): Promise<Tags> {
   const color = await readColors(cutout);
-  if (!env.anthropicKey) return { by: "colour", ...color };
+  if (!env.anthropicKey || !useModel) return { by: "colour", ...color };
   try {
     const jpeg = await sharp(cutout).resize(1000, 1000, { fit: "inside", withoutEnlargement: true }).flatten({ background: "#ffffff" }).jpeg({ quality: 85 }).toBuffer();
     const res = await client().beta.messages.parse({

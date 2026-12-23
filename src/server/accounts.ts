@@ -12,21 +12,22 @@ export const signUpInput = z.object({ name: z.string().trim().min(1, "Tell us wh
 export const signInInput = z.object({ email, password: z.string().min(1, "Enter your password").max(200) });
 const COMMON = ["password12", "1234567890", "qwertyuiop", "password123", "iloveyou12"];
 
-export async function signUp(input: z.infer<typeof signUpInput>) {
+type Start = (userId: string) => Promise<unknown>;
+export async function signUp(input: z.infer<typeof signUpInput>, start: Start = startSession) {
   const weak = COMMON.some((c) => input.password.toLowerCase().startsWith(c)) || new Set(input.password).size < 4 || input.password.toLowerCase() === input.email;
   if (weak) throw new AppError(422, "That password is easy to guess. Try a few unrelated words.", { password: "Too easy to guess" });
   const db = await getDb();
   const [row] = await db.insert(t.users).values({ name: input.name, email: input.email, passwordHash: await hashPassword(input.password) }).onConflictDoNothing().returning({ id: t.users.id });
   if (!row) throw new AppError(409, "That email already has an account. Sign in instead.", { email: "Already registered" });
   await db.insert(t.profiles).values({ userId: row.id });
-  await startSession(row.id);
+  return start(row.id);
 }
-export async function signIn(input: z.infer<typeof signInInput>) {
+export async function signIn(input: z.infer<typeof signInInput>, start: Start = startSession) {
   const db = await getDb();
   const [user] = await db.select().from(t.users).where(and(eq(t.users.email, input.email), eq(t.users.isDemo, false)));
   const ok = user ? await verifyPassword(input.password, user.passwordHash) : (await pretendToVerify(input.password), false);
   if (!user || !ok) throw new AppError(401, "That email and password do not match an account.");
-  await startSession(user.id);
+  return start(user.id);
 }
 export async function changePassword(userId: string, current: string, next: string) {
   const db = await getDb();

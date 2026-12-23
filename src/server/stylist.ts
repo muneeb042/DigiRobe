@@ -12,6 +12,7 @@ import { parseRequest } from "@/lib/styling/parse";
 import { findGaps } from "@/lib/styling/shopping";
 import { learnTaste, signature, type Signal } from "@/lib/styling/taste";
 import type { DayWeather, Piece, StylistPayload } from "@/lib/types";
+import { bearerToken } from "./auth";
 import { loadCloset, loadEntries, loadLooks, loadProfile, requireOwned, toPiece } from "./closet";
 import { getDb, t } from "./db";
 import type { Profile } from "./db/schema";
@@ -19,6 +20,11 @@ import { env } from "./env";
 import { AppError, notFound } from "./errors";
 import { forecast } from "./weather";
 
+/**
+ * Whether this person's clothes may go to the AI model. The app must have a clear yes;
+ * on the website, where the Account page says what is sent, a no is enough to stop it.
+ */
+export const mayUseModel = async (p: Profile) => !!env.anthropicKey && (p.aiConsent ?? !(await bearerToken()));
 export const client = () => new Anthropic({ apiKey: env.anthropicKey, timeout: 55_000, maxRetries: 1 });
 /** Lets the API answer on another model if a safety classifier declines an ordinary request. */
 export const FALLBACK = { betas: ["server-side-fallback-2026-07-01" as const], fallbacks: "default" as const };
@@ -169,7 +175,7 @@ export async function chat(userId: string, input: { chatId?: string; text: strin
   // "More" should not repeat what this conversation has already shown.
   req.seen = history.flatMap((m) => m.payload?.outfits.map((o) => signature(o.itemIds)) ?? []);
   let answer: Answer;
-  if (!env.anthropicKey) answer = answerWithRules(s.wearable, s.ctx, req);
+  if (!(await mayUseModel(s.profile))) answer = answerWithRules(s.wearable, s.ctx, req);
   else {
     try { answer = await askClaude(s, history, input.text, req, input.today); }
     catch (e) {

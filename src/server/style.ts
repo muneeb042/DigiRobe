@@ -13,7 +13,7 @@ export const profileInput = z.object({
   aesthetics: some(AESTHETICS.map((a) => a.name), 10), lovedColors: some(COLOR_NAMES, 22), avoidedColors: some(COLOR_NAMES, 22), fits: some(FITS, 6), occasions: some(OCCASIONS, 12),
   about: z.string().trim().max(600), formality: z.number().min(1).max(5).nullable(), repeatDays: z.number().int().min(0).max(60),
   currency: z.enum(CURRENCIES), units: z.enum(["C", "F"]),
-  place: z.string().trim().max(120).nullable(), latitude: z.number().min(-90).max(90).nullable(), longitude: z.number().min(-180).max(180).nullable(), onboarded: z.boolean(),
+  place: z.string().trim().max(120).nullable(), latitude: z.number().min(-90).max(90).nullable(), longitude: z.number().min(-180).max(180).nullable(), onboarded: z.boolean(), aiConsent: z.boolean(),
 }).partial();
 
 export async function updateProfile(userId: string, { onboarded, ...patch }: z.infer<typeof profileInput>) {

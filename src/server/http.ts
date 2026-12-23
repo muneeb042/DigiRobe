@@ -11,6 +11,8 @@ type RouteArg = { params: Promise<Record<string, string>> };
 /** State-changing requests must come from this site: browsers say so in Sec-Fetch-Site, older ones in Origin. Cookies are SameSite=Lax as well. */
 function checkOrigin(req: NextRequest) {
   if (req.method === "GET" || req.method === "HEAD") return;
+  // A bearer token is never sent by a browser on its own, and it switches cookies off (see auth.ts).
+  if (req.headers.get("authorization")?.startsWith("Bearer ")) return;
   const site = req.headers.get("sec-fetch-site");
   if (site === "same-origin") return;
   if (site) throw new AppError(403, "This request did not come from the app.");
@@ -49,6 +51,15 @@ export function publicRoute<P extends Record<string, string> = Record<string, st
       checkOrigin(req);
       return respond(await fn({ req, params: (await arg.params) as P }));
     } catch (e) { return toResponse(e); }
+  };
+}
+/**
+ * Starting a session from the app. There is no session yet and no cookie is read or
+ * set, so there is nothing another site could borrow and no origin to check.
+ */
+export function appRoute(fn: (c: { req: NextRequest }) => Promise<unknown>) {
+  return async (req: NextRequest) => {
+    try { return respond(await fn({ req })); } catch (e) { return toResponse(e); }
   };
 }
 export async function body<S extends z.ZodType>(req: NextRequest, schema: S): Promise<z.infer<S>> {

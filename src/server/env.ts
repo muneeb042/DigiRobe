@@ -12,5 +12,6 @@ export const env = {
   get removeBgKey() { return v("REMOVE_BG_API_KEY"); },
   get weatherOn() { return v("WEATHER") !== "off"; },
   get demoOn() { return v("DEMO") !== "off"; },
+  get supportEmail() { return v("SUPPORT_EMAIL"); },
   get dataDir() { return v("DATA_DIR") ?? ".data"; },
 };

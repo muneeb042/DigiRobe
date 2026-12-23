@@ -1,0 +1,136 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		D16100000000000000000001 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DigiRobe.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D16100000000000000000002 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DigiRobeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D16100000000000000000003 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DigiRobeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D1610000000000000000000B = {isa = PBXFileSystemSynchronizedRootGroup; path = DigiRobe; sourceTree = "<group>"; };
+		D1610000000000000000000C = {isa = PBXFileSystemSynchronizedRootGroup; path = DigiRobeTests; sourceTree = "<group>"; };
+		D1610000000000000000000D = {isa = PBXFileSystemSynchronizedRootGroup; path = DigiRobeUITests; sourceTree = "<group>"; };
+		D16100000000000000000014 = {isa = PBXGroup; children = (D1610000000000000000000B, D1610000000000000000000C, D1610000000000000000000D, D16100000000000000000016, D16100000000000000000015); sourceTree = "<group>"; };
+		D16100000000000000000015 = {isa = PBXGroup; children = (D16100000000000000000001, D16100000000000000000002, D16100000000000000000003); name = Products; sourceTree = "<group>"; };
+		D16100000000000000000016 = {isa = PBXGroup; children = (D16100000000000000000017, D16100000000000000000018); path = Config; sourceTree = "<group>"; };
+		D16100000000000000000017 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-Debug.plist"; sourceTree = "<group>"; };
+		D16100000000000000000018 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-Release.plist"; sourceTree = "<group>"; };
+		D1610000000000000000001E = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		D1610000000000000000001F = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		D16100000000000000000020 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		D16100000000000000000021 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		D16100000000000000000022 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		D16100000000000000000023 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		D16100000000000000000024 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		D16100000000000000000025 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		D16100000000000000000026 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		D16100000000000000000028 /* DigiRobe */ = {isa = PBXNativeTarget; buildConfigurationList = D1610000000000000000003D; buildPhases = (D1610000000000000000001E, D1610000000000000000001F, D16100000000000000000020); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (D1610000000000000000000B); name = DigiRobe; productName = DigiRobe; productReference = D16100000000000000000001; productType = "com.apple.product-type.application"; };
+		D16100000000000000000029 /* DigiRobeTests */ = {isa = PBXNativeTarget; buildConfigurationList = D1610000000000000000003E; buildPhases = (D16100000000000000000021, D16100000000000000000022, D16100000000000000000023); buildRules = (); dependencies = (D16100000000000000000032); fileSystemSynchronizedGroups = (D1610000000000000000000C); name = DigiRobeTests; productName = DigiRobeTests; productReference = D16100000000000000000002; productType = "com.apple.product-type.bundle.unit-test"; };
+		D1610000000000000000002A /* DigiRobeUITests */ = {isa = PBXNativeTarget; buildConfigurationList = D1610000000000000000003F; buildPhases = (D16100000000000000000024, D16100000000000000000025, D16100000000000000000026); buildRules = (); dependencies = (D16100000000000000000033); fileSystemSynchronizedGroups = (D1610000000000000000000D); name = DigiRobeUITests; productName = DigiRobeUITests; productReference = D16100000000000000000003; productType = "com.apple.product-type.bundle.ui-testing"; };
+		D16100000000000000000032 = {isa = PBXTargetDependency; target = D16100000000000000000028; targetProxy = D16100000000000000000034; };
+		D16100000000000000000034 = {isa = PBXContainerItemProxy; containerPortal = D16100000000000000000037; proxyType = 1; remoteGlobalIDString = D16100000000000000000028; remoteInfo = DigiRobe; };
+		D16100000000000000000033 = {isa = PBXTargetDependency; target = D16100000000000000000028; targetProxy = D16100000000000000000035; };
+		D16100000000000000000035 = {isa = PBXContainerItemProxy; containerPortal = D16100000000000000000037; proxyType = 1; remoteGlobalIDString = D16100000000000000000028; remoteInfo = DigiRobe; };
+		D16100000000000000000037 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 2600; LastUpgradeCheck = 2600; TargetAttributes = {D16100000000000000000028 = {CreatedOnToolsVersion = 26.0; }; D16100000000000000000029 = {CreatedOnToolsVersion = 26.0; TestTargetID = D16100000000000000000028; }; D1610000000000000000002A = {CreatedOnToolsVersion = 26.0; TestTargetID = D16100000000000000000028; }; }; }; buildConfigurationList = D16100000000000000000040; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = D16100000000000000000014; minimizedProjectReferenceProxies = 1; preferredProjectObjectVersion = 77; productRefGroup = D16100000000000000000015; projectDirPath = ""; projectRoot = ""; targets = (D16100000000000000000028, D16100000000000000000029, D1610000000000000000002A); };
+		D16100000000000000000046 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = app.digirobe.ios;
+				PRODUCT_NAME = DigiRobe;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				INFOPLIST_KEY_CFBundleDisplayName = DigiRobe;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "DigiRobe uses the camera when you choose Take a photo, to add a picture of a garment to your closet.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "DigiRobe reads your approximate location once, when you tap Use my location, to show the weather and suggest outfits that suit it.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "DigiRobe saves a picture of an outfit to your photos when you choose Save Image.";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				INFOPLIST_FILE = "Config/Info-Debug.plist";
+			}; name = Debug; };
+		D16100000000000000000047 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = app.digirobe.ios;
+				PRODUCT_NAME = DigiRobe;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				INFOPLIST_KEY_CFBundleDisplayName = DigiRobe;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "DigiRobe uses the camera when you choose Take a photo, to add a picture of a garment to your closet.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "DigiRobe reads your approximate location once, when you tap Use my location, to show the weather and suggest outfits that suit it.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "DigiRobe saves a picture of an outfit to your photos when you choose Save Image.";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				INFOPLIST_FILE = "Config/Info-Release.plist";
+			}; name = Release; };
+		D1610000000000000000003D = {isa = XCConfigurationList; buildConfigurations = (D16100000000000000000046, D16100000000000000000047); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		D16100000000000000000048 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = app.digirobe.ios.tests;
+				PRODUCT_NAME = DigiRobeTests;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DigiRobe.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DigiRobe";
+			}; name = Debug; };
+		D16100000000000000000049 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = app.digirobe.ios.tests;
+				PRODUCT_NAME = DigiRobeTests;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DigiRobe.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DigiRobe";
+			}; name = Release; };
+		D1610000000000000000003E = {isa = XCConfigurationList; buildConfigurations = (D16100000000000000000048, D16100000000000000000049); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		D1610000000000000000004A /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = app.digirobe.ios.uitests;
+				PRODUCT_NAME = DigiRobeUITests;
+				TEST_TARGET_NAME = DigiRobe;
+			}; name = Debug; };
+		D1610000000000000000004B /* Release */ = {isa = XCBuildConfiguration; buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = app.digirobe.ios.uitests;
+				PRODUCT_NAME = DigiRobeUITests;
+				TEST_TARGET_NAME = DigiRobe;
+			}; name = Release; };
+		D1610000000000000000003F = {isa = XCConfigurationList; buildConfigurations = (D1610000000000000000004A, D1610000000000000000004B); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		D1610000000000000000004C /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				MARKETING_VERSION = 1.0.0;
+				CURRENT_PROJECT_VERSION = 1;
+				TARGETED_DEVICE_FAMILY = 1;
+				DEVELOPMENT_TEAM = "";
+				CODE_SIGN_STYLE = Automatic;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				ENABLE_TESTABILITY = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				GCC_OPTIMIZATION_LEVEL = 0;
+			}; name = Debug; };
+		D1610000000000000000004D /* Release */ = {isa = XCBuildConfiguration; buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				MARKETING_VERSION = 1.0.0;
+				CURRENT_PROJECT_VERSION = 1;
+				TARGETED_DEVICE_FAMILY = 1;
+				DEVELOPMENT_TEAM = "";
+				CODE_SIGN_STYLE = Automatic;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				VALIDATE_PRODUCT = YES;
+			}; name = Release; };
+		D16100000000000000000040 = {isa = XCConfigurationList; buildConfigurations = (D1610000000000000000004C, D1610000000000000000004D); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = D16100000000000000000037;
+}

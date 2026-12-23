@@ -1,0 +1,62 @@
+name: iPhone app
+on:
+  push:
+    branches: [ios-app, main]
+    paths: ["ios/**", "src/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+concurrency: { group: "ios-${{ github.ref }}", cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        phone: ["iPhone 17 Pro Max", "iPhone 17"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: Build the app and the server together
+        run: |
+          xcodebuild -version
+          (npm ci && npx next build) > server.log 2>&1 &
+          server=$!
+          set -o pipefail
+          xcodebuild build-for-testing -project ios/DigiRobe.xcodeproj -scheme DigiRobe -destination "platform=iOS Simulator,name=${{ matrix.phone }}" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|warning: .*ios/|BUILD|TEST BUILD" || { grep -E "error" build.log | head -60; tail -30 build.log; exit 1; }
+          wait $server || { tail -40 server.log; exit 1; }
+      - name: Test
+        run: |
+          INSECURE_COOKIES=1 WEATHER=off DATA_DIR=/tmp/dr npx next start -p 3000 > next.log 2>&1 &
+          id=$(xcrun simctl list devices available -j | jq -r --arg n "${{ matrix.phone }}" '[.devices[][]|select(.name==$n)][-1].udid')
+          xcrun simctl boot "$id" || true
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          sips -s format jpeg public/demo/bomber-olive.webp --out /tmp/bomber.jpg >/dev/null && xcrun simctl addmedia "$id" /tmp/bomber.jpg
+          curl -s --retry 20 --retry-connrefused --retry-delay 1 localhost:3000/privacy > /dev/null
+          set -o pipefail
+          xcodebuild test-without-building -project ios/DigiRobe.xcodeproj -scheme DigiRobe -destination "id=$id" -derivedDataPath build -resultBundlePath result.xcresult 2>&1 | tee test.log | grep -E "error:|Test Case|KNOWN|CLOTHES|TEST EXEC|Executed" || { tail -40 test.log; tail -20 next.log; exit 1; }
+      - name: Collect screenshots
+        if: always()
+        run: |
+          xcrun xcresulttool export attachments --path result.xcresult --output-path shots || true
+          node -e '
+            const fs=require("fs");const m=JSON.parse(fs.readFileSync("shots/manifest.json"));
+            for(const t of m)for(const a of t.attachments){const n=a.suggestedHumanReadableName.replace(/_\d+_[0-9A-F-]{36}/,"");if(/\.(png|jpe?g|heic)$/i.test(n)&&/^\d/.test(n))fs.renameSync("shots/"+a.exportedFileName,"shots/"+n);else fs.rmSync("shots/"+a.exportedFileName,{force:true})}' || true
+          ls shots | head -80
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "screens-${{ matrix.phone }}", path: shots, retention-days: 14 }
+  release-build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for a real iPhone, unsigned
+        run: |
+          set -o pipefail
+          xcodebuild archive -project ios/DigiRobe.xcodeproj -scheme DigiRobe -destination "generic/platform=iOS" -archivePath DigiRobe.xcarchive CODE_SIGNING_ALLOWED=NO 2>&1 | tee a.log | grep -E "error:|warning: .*ios/|ARCHIVE" || { tail -40 a.log; exit 1; }
+          A=DigiRobe.xcarchive/Products/Applications/DigiRobe.app
+          plutil -p "$A/Info.plist" | grep -vE "BuildMachine|DTPlatformB"
+          ls "$A" "$A/PrivacyInfo.xcprivacy"; du -sh "$A"
