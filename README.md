@@ -25,6 +25,10 @@ Nothing else is needed. With no settings, the app uses a local Postgres (PGlite)
 | **Wishlist** | A verdict on each prospective piece: new outfits it opens up, near duplicates, gaps it fills, how you could wear it |
 | **My Style** | Aesthetics, colours, fits, occasions, inspiration boards, and what the stylist has learned |
 
+## iPhone app
+
+A native app is in [`ios`](ios/README.md). [`ios/store/SUBMIT.md`](ios/store/SUBMIT.md) covers getting it onto the App Store.
+
 ## Settings
 
 Copy `.env.example` to `.env.local`. Everything is optional on your own machine.
@@ -38,7 +42,8 @@ Copy `.env.example` to `.env.local`. Everything is optional on your own machine.
 | `ANTHROPIC_MODEL` | Which Claude model | `claude-opus-5-6` |
 | `REMOVE_BG_API_KEY` | remove.bg cut-outs | A small network in the browser, so photos stay on the device for this step |
 | `WEATHER=off` | Stop calling Open-Meteo | Seasonal estimates, marked `~` |
-| `DEMO=off` | Hide the demo | |
+| `SUPPORT_EMAIL` | Contact shown on `/support` and `/privacy` | A link to this repository's issues |
+| `DEMO=off` | Hide the demo, which App Review also uses | |
 
 The interface always says which engine produced a result, so an answer from the built-in rules is never presented as AI.
 

@@ -9,24 +9,32 @@ permissions: { contents: read }
 jobs:
   test:
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        phone: ["iPhone 17 Pro Max", "iPhone 17"]
+        # One journey per machine, so the whole set takes as long as its slowest part.
+        include:
+          - { phone: "iPhone 17 Pro Max", part: screens, only: "-only-testing:DigiRobeTests -only-testing:DigiRobeUITests/Journeys/test1_ScreensOfTheSampleWardrobe" }
+          - { phone: "iPhone 17", part: screens, only: "-only-testing:DigiRobeUITests/Journeys/test1_ScreensOfTheSampleWardrobe" }
+          - { phone: "iPhone 17 Pro Max", part: canvas, only: "-only-testing:DigiRobeUITests/Journeys/test2_ComposeAndPlanAnOutfit" }
+          - { phone: "iPhone 17 Pro Max", part: photo, only: "-only-testing:DigiRobeUITests/Journeys/test3_AddAPieceFromAPhoto" }
+          - { phone: "iPhone 17", part: account, only: "-only-testing:DigiRobeUITests/Journeys/test4_RegisterUseAndDeleteAnAccount" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - name: Build the app and the server together
+        timeout-minutes: 10
         run: |
           xcodebuild -version
           (npm ci && npx next build) > server.log 2>&1 &
           server=$!
           set -o pipefail
-          xcodebuild build-for-testing -project ios/DigiRobe.xcodeproj -scheme DigiRobe -destination "platform=iOS Simulator,name=${{ matrix.phone }}" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|warning: .*ios/|BUILD|TEST BUILD" || { grep -E "error" build.log | head -60; tail -30 build.log; exit 1; }
+          xcodebuild build-for-testing -project ios/DigiRobe.xcodeproj -scheme DigiRobe -destination "generic/platform=iOS Simulator" ONLY_ACTIVE_ARCH=NO ARCHS=arm64 -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|warning: .*ios/|BUILD|TEST BUILD" || { grep -E "error" build.log | head -60; tail -30 build.log; exit 1; }
           wait $server || { tail -40 server.log; exit 1; }
       - name: Test
+        timeout-minutes: 14
         run: |
           INSECURE_COOKIES=1 WEATHER=off DATA_DIR=/tmp/dr npx next start -p 3000 > next.log 2>&1 &
           id=$(xcrun simctl list devices available -j | jq -r --arg n "${{ matrix.phone }}" '[.devices[][]|select(.name==$n)][-1].udid')
@@ -36,7 +44,7 @@ jobs:
           sips -s format jpeg public/demo/bomber-olive.webp --out /tmp/bomber.jpg >/dev/null && xcrun simctl addmedia "$id" /tmp/bomber.jpg
           curl -s --retry 20 --retry-connrefused --retry-delay 1 localhost:3000/privacy > /dev/null
           set -o pipefail
-          xcodebuild test-without-building -project ios/DigiRobe.xcodeproj -scheme DigiRobe -destination "id=$id" -derivedDataPath build -resultBundlePath result.xcresult 2>&1 | tee test.log | grep -E "error:|Test Case|KNOWN|CLOTHES|TEST EXEC|Executed" || { tail -40 test.log; tail -20 next.log; exit 1; }
+          xcodebuild test-without-building -project ios/DigiRobe.xcodeproj -scheme DigiRobe -destination "id=$id" ${{ matrix.only }} -derivedDataPath build -resultBundlePath result.xcresult 2>&1 | tee test.log | grep -E "error:|Test Case|KNOWN|CLOTHES|TEST EXEC|Executed" || { tail -40 test.log; tail -20 next.log; exit 1; }
       - name: Collect screenshots
         if: always()
         run: |
@@ -47,7 +55,7 @@ jobs:
           ls shots | head -80
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "screens-${{ matrix.phone }}", path: shots, retention-days: 14 }
+        with: { name: "${{ matrix.part }}-${{ matrix.phone }}", path: shots, retention-days: 14 }
   release-build:
     runs-on: macos-26
     timeout-minutes: 30

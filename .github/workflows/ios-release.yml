@@ -1,0 +1,41 @@
+name: Send the iPhone app to App Store Connect
+# Runs only when someone presses "Run workflow". It uploads a build; it does not submit the app for review or release it.
+# Needs four secrets in Settings > Secrets and variables > Actions. ios/store/SUBMIT.md says where each one comes from.
+on:
+  workflow_dispatch:
+    inputs:
+      version: { description: "Version shown on the App Store", default: "1.0.0", required: true }
+permissions: { contents: read }
+concurrency: ios-release
+jobs:
+  upload:
+    runs-on: macos-26
+    timeout-minutes: 45
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the secrets
+        env: { A: "${{ secrets.APPLE_TEAM_ID }}", B: "${{ secrets.ASC_KEY_ID }}", C: "${{ secrets.ASC_ISSUER_ID }}", D: "${{ secrets.ASC_KEY_P8 }}" }
+        run: |
+          for v in A:APPLE_TEAM_ID B:ASC_KEY_ID C:ASC_ISSUER_ID D:ASC_KEY_P8; do n=${v%%:*}; [ -n "${!n}" ] || { echo "::error::Add the secret ${v#*:} first. See ios/store/SUBMIT.md"; exit 1; }; done
+      - name: Build
+        env: { VERSION: "${{ inputs.version }}" }
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || { echo "::error::Use a version like 1.0.0"; exit 1; }
+          set -o pipefail
+          xcodebuild archive -project ios/DigiRobe.xcodeproj -scheme DigiRobe -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/DigiRobe.xcarchive" MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="${{ github.run_number }}" CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|ARCHIVE"
+      - name: Sign and upload
+        env: { TEAM: "${{ secrets.APPLE_TEAM_ID }}", KEY: "${{ secrets.ASC_KEY_ID }}", ISSUER: "${{ secrets.ASC_ISSUER_ID }}", P8: "${{ secrets.ASC_KEY_P8 }}" }
+        run: |
+          umask 077
+          printf '%s' "$P8" > "$RUNNER_TEMP/key.p8"
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>signingStyle</key><string>automatic</string><key>teamID</key><string>$TEAM</string><key>uploadSymbols</key><true/><key>manageAppVersionAndBuildNumber</key><false/></dict></plist>
+          PLIST
+          sed -i '' 's/^          //' "$RUNNER_TEMP/export.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/DigiRobe.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/out" -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$KEY" -authenticationKeyIssuerID "$ISSUER"
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/key.p8"
