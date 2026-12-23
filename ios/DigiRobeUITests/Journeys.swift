@@ -29,7 +29,7 @@ final class Journeys: XCTestCase {
     /// iOS offers to save a new password, over whatever is on screen.
     private func declineSaving() {
         let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        for _ in 0..<8 { for b in [app.buttons["Not Now"].firstMatch, board.buttons["Not Now"].firstMatch] where b.exists { b.tap(); Thread.sleep(forTimeInterval: 1); return }; Thread.sleep(forTimeInterval: 0.5) }
+        for _ in 0..<24 { for b in [app.buttons["Not Now"].firstMatch, board.buttons["Not Now"].firstMatch] where b.exists { b.tap(); Thread.sleep(forTimeInterval: 1); return }; Thread.sleep(forTimeInterval: 0.5) }
     }
     private func closeSheet() { app.buttons["Close"].firstMatch.tap() }
 
@@ -107,7 +107,7 @@ final class Journeys: XCTestCase {
         tap(app.buttons["create-account"]); type(app.textFields["What to call you"], "Asha"); type(app.textFields["email"], email)
         type(app.secureTextFields["password"], "short"); tap(app.buttons["submit"]); seen("Use at least 10 characters"); shot("40-signup")
         type(app.secureTextFields["password"], String(repeating: XCUIKeyboardKey.delete.rawValue, count: 5) + "maple river lantern"); tap(app.buttons["submit"])
-        seen("How do you like to dress?", 30); declineSaving(); shot("41-onboarding")
+        declineSaving(); seen("How do you like to dress?", 30); shot("41-onboarding")
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Minimal'")).firstMatch); tap(app.buttons["Continue"]); tap(app.buttons["Navy"]); shot("42-colours"); tap(app.buttons["Continue"]); shot("43-place"); tap(app.buttons["Open my wardrobe"])
         seen("Let’s fill the rail", 30); shot("44-empty")
         tap(app.buttons["Add your first pieces"]); tap(app.buttons["no-photo"]); chooseType("Tops", "Shirt"); type(app.textFields["name"], "White shirt"); type(app.textFields["price"], "1500"); app.swipeUp(); tap(app.buttons["save-piece"])
