@@ -106,7 +106,7 @@ final class Journeys: XCTestCase {
         let email = "ios-\(Int(Date().timeIntervalSince1970))@example.com"
         tap(app.buttons["create-account"]); type(app.textFields["What to call you"], "Asha"); type(app.textFields["email"], email)
         type(app.secureTextFields["password"], "short"); tap(app.buttons["submit"]); seen("Use at least 10 characters"); shot("40-signup")
-        type(app.secureTextFields["password"], "maple river lantern"); tap(app.buttons["submit"])
+        type(app.secureTextFields["password"], String(repeating: XCUIKeyboardKey.delete.rawValue, count: 5) + "maple river lantern"); tap(app.buttons["submit"])
         seen("How do you like to dress?", 30); declineSaving(); shot("41-onboarding")
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Minimal'")).firstMatch); tap(app.buttons["Continue"]); tap(app.buttons["Navy"]); shot("42-colours"); tap(app.buttons["Continue"]); shot("43-place"); tap(app.buttons["Open my wardrobe"])
         seen("Let’s fill the rail", 30); shot("44-empty")
