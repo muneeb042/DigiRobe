@@ -191,11 +191,13 @@ struct Flatlay: View {
         GroundView(key: ground).aspectRatio(0.8, contentMode: .fit)
             .overlay { GeometryReader { g in
                 ForEach(pieces.filter { app.index[$0.itemId] != nil }) { p in
-                    RemotePicture(path: app.index[p.itemId]!.image, pixels: pixels)
-                        .frame(width: p.w * g.size.width).frame(maxHeight: g.size.height)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .shadow(color: .black.opacity(0.13), radius: 4, y: 3)
-                        .rotationEffect(.degrees(p.rotation)).position(x: p.x * g.size.width, y: p.y * g.size.height).zIndex(Double(p.z))
+                    if let item = app.index[p.itemId] {
+                        RemotePicture(path: item.image, pixels: pixels)
+                            .frame(width: p.w * g.size.width).frame(maxHeight: g.size.height)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .shadow(color: .black.opacity(0.13), radius: 4, y: 3)
+                            .rotationEffect(.degrees(p.rotation)).position(x: p.x * g.size.width, y: p.y * g.size.height).zIndex(Double(p.z))
+                    }
                 }
             } }
             .clipShape(.rect(cornerRadius: 6)).accessibilityElement(children: .ignore).accessibilityLabel(label).accessibilityAddTraits(.isImage)

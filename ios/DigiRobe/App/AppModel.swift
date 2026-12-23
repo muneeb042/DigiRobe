@@ -9,7 +9,7 @@ final class AppModel {
     struct Toast: Equatable { var id = UUID(); var text: String; var bad = false }
 
     var phase: Phase = .opening
-    var state: AppState? { didSet { index = Dictionary((state?.items ?? []).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }) } }
+    var state: AppState? { didSet { if let state { last = state }; index = Dictionary((state?.items ?? []).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }) } }
     var insights: Insights?
     var offline = false
     var toast: Toast?
@@ -17,6 +17,7 @@ final class AppModel {
     /// A question another screen hands to the stylist.
     var ask: String?
     private(set) var index: [String: Garment] = [:]
+    @ObservationIgnored private var last: AppState?
     @ObservationIgnored let api = API()
     @ObservationIgnored private var loading: Task<Void, Never>?
 
@@ -25,8 +26,9 @@ final class AppModel {
     var looks: [Look] { state?.looks ?? [] }
     var entries: [Entry] { state?.entries ?? [] }
     var today: String { state?.today ?? Days.today }
-    var profile: Profile { state!.profile }
-    var words: Vocabulary { state!.vocabulary }
+    /// Screens still fading out after a sign-out read these once more, when `state` is already gone.
+    var profile: Profile { (state ?? last)!.profile }
+    var words: Vocabulary { (state ?? last)!.vocabulary }
     var currency: String { state?.profile.currency ?? "INR" }
     var isDemo: Bool { state?.user.isDemo ?? false }
     /// The AI model is on for DigiRobe, and this person has not yet said whether it may see their clothes.

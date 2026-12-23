@@ -51,6 +51,8 @@ final class Journeys: XCTestCase {
         for (n, t) in [("Numbers", "Paid in total"), ("Wishlist", "What your closet is missing"), ("My style", "How you like to dress"), ("Account", "Privacy policy")] {
             tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", n)).firstMatch); seen(t); shot("12-\(n)"); app.navigationBars.buttons.element(boundBy: 0).tap()
         }
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Account'")).firstMatch); app.swipeUp(); app.swipeUp(); tap(app.buttons["sign-out"])
+        XCTAssertTrue(app.buttons["create-account"].waitForExistence(timeout: 20), "signing out returns to the start")
     }
     func test2_ComposeAndPlanAnOutfit() {
         sample(); tab("Studio"); tap(app.buttons["new-outfit"])
