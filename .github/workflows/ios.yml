@@ -20,7 +20,8 @@ jobs:
           - { phone: "iPhone 17", part: screens, only: "-only-testing:DigiRobeUITests/Journeys/test1_ScreensOfTheSampleWardrobe" }
           - { phone: "iPhone 17 Pro Max", part: canvas, only: "-only-testing:DigiRobeUITests/Journeys/test2_ComposeAndPlanAnOutfit" }
           - { phone: "iPhone 17 Pro Max", part: photo, only: "-only-testing:DigiRobeUITests/Journeys/test3_AddAPieceFromAPhoto" }
-          - { phone: "iPhone 17", part: account, only: "-only-testing:DigiRobeUITests/Journeys/test4_RegisterUseAndDeleteAnAccount -only-testing:DigiRobeUITests/Journeys/test5_TheModelNeedsAYes" }
+          - { phone: "iPhone 17", part: account, only: "-only-testing:DigiRobeUITests/Journeys/test4_RegisterUseAndDeleteAnAccount" }
+          - { phone: "iPhone 17", part: consent, only: "-only-testing:DigiRobeUITests/Journeys/test5_TheModelNeedsAYes" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,18 +40,22 @@ jobs:
           xcodebuild build-for-testing -project ios/DigiRobe.xcodeproj -scheme DigiRobe -destination "generic/platform=iOS Simulator" ONLY_ACTIVE_ARCH=NO ARCHS=arm64 -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO > build.log 2>&1 < /dev/null || { grep -E "error:" build.log | sort -u | head -60; tail -20 build.log; exit 1; }
           grep -E "warning: .*|BUILD" build.log | grep -E "ios/|BUILD" | sort -u | head -30 || true
       - name: Test
-        timeout-minutes: 14
+        timeout-minutes: 18
         run: |
+          # The simulator's own tools sometimes never return on a busy runner, so each gets a limit and the start a second try.
+          t() { perl -e 'alarm shift; exec @ARGV' "$@"; }
           INSECURE_COOKIES=1 WEATHER=off DATA_DIR=/tmp/dr npx next start -p 3000 > next.log 2>&1 &
           INSECURE_COOKIES=1 WEATHER=off DATA_DIR=/tmp/dr2 ANTHROPIC_API_KEY=none ANTHROPIC_BASE_URL=http://127.0.0.1:9 npx next start -p 3001 > next2.log 2>&1 &
           id=$(xcrun simctl list devices available -j | jq -r --arg n "${{ matrix.phone }}" '[.devices[][]|select(.name==$n)][-1].udid')
-          xcrun simctl boot "$id" || true
-          xcrun simctl bootstatus "$id" -b
-          xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
-          sips -s format jpeg public/demo/bomber-olive.webp --out /tmp/bomber.jpg >/dev/null && xcrun simctl addmedia "$id" /tmp/bomber.jpg
+          up() { t 60 xcrun simctl boot "$id" || true; t 200 xcrun simctl bootstatus "$id" -b > boot.log 2>&1; }
+          up || { echo "starting the simulator again"; t 60 xcrun simctl shutdown "$id" || true; up; }
+          echo "simulator is up"
+          t 60 xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          [ "${{ matrix.part }}" != photo ] || sips -s format jpeg public/demo/bomber-olive.webp --out /tmp/bomber.jpg >/dev/null && t 60 xcrun simctl addmedia "$id" /tmp/bomber.jpg
           curl -s --retry 20 --retry-connrefused --retry-delay 1 localhost:3000/privacy > /dev/null
           ok=0
-          xcodebuild test-without-building -project ios/DigiRobe.xcodeproj -scheme DigiRobe -destination "id=$id" ${{ matrix.only }} -derivedDataPath build -resultBundlePath result.xcresult -test-timeouts-enabled YES -maximum-test-execution-time-allowance 420 > test.log 2>&1 < /dev/null || ok=$?
+          echo "testing"
+          t 620 xcodebuild test-without-building -project ios/DigiRobe.xcodeproj -scheme DigiRobe -destination "id=$id" ${{ matrix.only }} -derivedDataPath build -resultBundlePath result.xcresult -test-timeouts-enabled YES -maximum-test-execution-time-allowance 420 > test.log 2>&1 < /dev/null || ok=$?
           grep -E "error:|Test Case|COATS|KNOWN|CLOTHES|TEST EXEC|Executed" test.log | sort -u | head -80
           [ $ok = 0 ] || { tail -30 test.log; tail -20 next.log; exit 1; }
       - name: Collect screenshots
