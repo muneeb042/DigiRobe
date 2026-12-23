@@ -55,6 +55,11 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(Reminders.text(for: "2026-12-24", entries: [e]), "You planned First snow for work.")
         XCTAssertTrue(Reminders.text(for: "2026-12-25", entries: [e]).hasPrefix("Nothing is planned"))
     }
+    func testSlowPhotoReadingGivesUp() async {
+        let slow = await Cutout.within(0.2, else: "gave up") { Thread.sleep(forTimeInterval: 3); return "late" }
+        let quick = await Cutout.within(3, else: "gave up") { "in time" }
+        XCTAssertEqual(slow, "gave up"); XCTAssertEqual(quick, "in time")
+    }
     func testLocationIsBlurred() { XCTAssertEqual(OneFix.blur(34.083656), 34.08) }
     func testGuessPrefersTheExactLabel() throws {
         XCTAssertEqual(Cutout.pick([("clothing", 0.99), ("shoes", 0.9), ("sandal", 0.4)]), "Sandals")

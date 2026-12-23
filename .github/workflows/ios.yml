@@ -1,14 +1,13 @@
 name: iPhone app
 on:
   push:
-    branches: [ios-app, main]
+    branches: ["ios-*", main]
     paths: ["ios/**", "src/**", ".github/workflows/ios.yml"]
   workflow_dispatch:
 concurrency: { group: "ios-${{ github.ref }}", cancel-in-progress: true }
 permissions: { contents: read }
 jobs:
   test:
-    permissions: { contents: write }
     runs-on: macos-26
     timeout-minutes: 25
     strategy:
@@ -70,13 +69,6 @@ jobs:
               else fs.rmSync("shots/"+a.exportedFileName,{force:true})}' || true
           for f in shots/*.img shots/*.heic; do [ -e "$f" ] && sips -s format png "$f" --out "${f%.*}.png" >/dev/null && rm "$f"; done
           ls shots | head -80
-      # Pictures go to a throwaway branch as well, so they can be looked at without downloading an archive.
-      - name: Keep the pictures on a side branch
-        if: always() && github.ref == 'refs/heads/ios-app'
-        run: |
-          cd shots && rm -f manifest.json && git init -q -b shots && git add -A
-          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Screenshots from ${{ github.sha }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "shots:ios-shots-${{ matrix.part }}-$(echo '${{ matrix.phone }}' | tr -d ' ')"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "${{ matrix.part }}-${{ matrix.phone }}", path: shots, retention-days: 14 }

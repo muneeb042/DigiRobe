@@ -4,12 +4,26 @@ import Vision
 
 /// Works on photos on the phone itself: lifts the garment off its background and guesses what kind it is.
 enum Cutout {
-    struct Result { var image: UIImage; var lifted: Bool }
+    struct Result: @unchecked Sendable { var image: UIImage; var lifted: Bool }
 
     /// Shrinks a photo and turns it upright.
     static func prepare(_ data: Data, longest: Int = 1600) -> UIImage? { Pictures.shrink(data, to: longest) }
 
+    /// Vision cannot be interrupted, so when it takes too long the app goes on without it.
+    static func within<T: Sendable>(_ seconds: Double, else other: T, _ work: @escaping @Sendable () async -> T) async -> T {
+        let (answers, box) = AsyncStream.makeStream(of: T.self)
+        Task.detached(priority: .userInitiated) { box.yield(await work()) }
+        Task.detached { try? await Task.sleep(for: .seconds(seconds)); box.yield(other) }
+        for await a in answers { return a }
+        return other
+    }
     static func lift(_ photo: UIImage) async -> Result {
+        await within(20, else: Result(image: photo, lifted: false)) { await cut(photo) }
+    }
+    /// The kind of garment in the photo, when the phone is fairly sure.
+    static func guess(_ photo: UIImage) async -> String? { await within(8, else: nil) { await classify(photo) } }
+
+    private static func cut(_ photo: UIImage) async -> Result {
         await Task.detached(priority: .userInitiated) {
             guard let cg = photo.cgImage else { return Result(image: photo, lifted: false) }
             let request = VNGenerateForegroundInstanceMaskRequest()
@@ -26,8 +40,7 @@ enum Cutout {
         }.value
     }
 
-    /// The kind of garment in the photo, when the phone is fairly sure.
-    static func guess(_ photo: UIImage) async -> String? {
+    private static func classify(_ photo: UIImage) async -> String? {
         await Task.detached(priority: .userInitiated) {
             guard let cg = photo.cgImage else { return nil }
             let request = VNClassifyImageRequest()
