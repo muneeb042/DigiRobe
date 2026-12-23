@@ -35,7 +35,7 @@ jobs:
         run: |
           xcodebuild -version
           # To a file and not a pipe: Xcode's helpers can hold a pipe open after the build has ended.
-          xcodebuild build-for-testing -project ios/DigiRobe.xcodeproj -scheme DigiRobe -destination "generic/platform=iOS Simulator" ONLY_ACTIVE_ARCH=NO ARCHS=arm64 -derivedDataPath build CODE_SIGNING_ALLOWED=NO > build.log 2>&1 < /dev/null || { grep -E "error:" build.log | sort -u | head -60; tail -20 build.log; exit 1; }
+          xcodebuild build-for-testing -project ios/DigiRobe.xcodeproj -scheme DigiRobe -destination "generic/platform=iOS Simulator" ONLY_ACTIVE_ARCH=NO ARCHS=arm64 -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO > build.log 2>&1 < /dev/null || { grep -E "error:" build.log | sort -u | head -60; tail -20 build.log; exit 1; }
           grep -E "warning: .*|BUILD" build.log | grep -E "ios/|BUILD" | sort -u | head -30 || true
       - name: Test
         timeout-minutes: 14
