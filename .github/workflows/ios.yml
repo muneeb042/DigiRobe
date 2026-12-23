@@ -51,7 +51,7 @@ jobs:
           up || { echo "starting the simulator again"; t 60 xcrun simctl shutdown "$id" || true; up; }
           echo "simulator is up"
           t 60 xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
-          [ "${{ matrix.part }}" != photo ] || sips -s format jpeg public/demo/bomber-olive.webp --out /tmp/bomber.jpg >/dev/null && t 60 xcrun simctl addmedia "$id" /tmp/bomber.jpg
+          if [ "${{ matrix.part }}" = photo ]; then sips -s format jpeg public/demo/bomber-olive.webp --out /tmp/bomber.jpg >/dev/null && t 60 xcrun simctl addmedia "$id" /tmp/bomber.jpg; fi
           curl -s --retry 20 --retry-connrefused --retry-delay 1 localhost:3000/privacy > /dev/null
           ok=0
           echo "testing"
