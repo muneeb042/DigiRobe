@@ -62,7 +62,7 @@ struct CalendarView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack { if mode == .month { Text(Days.format(d, "EEEEdMMMM")).font(.head) }; Spacer(); if let w = app.state?.weather[d] ?? byDay[d]?.first(where: { $0.weather != nil })?.weather { WeatherLine(w: w, words: true).font(.text(14.5)) } }
             let list = entries(d)
-            if list.isEmpty { Button { plan = .init(day: d) } label: { VStack(spacing: 8) { Image(systemName: "plus"); Text(d < app.today ? "Log what you wore" : "Plan an outfit").font(.text(15)) }.foregroundStyle(Ink.soft).frame(maxWidth: .infinity, minHeight: 120).overlay { DashedBox() } }.buttonStyle(.plain) }
+            if list.isEmpty { Button { plan = .init(day: d) } label: { VStack(spacing: 8) { Image(systemName: "plus"); Text(d < app.today ? "Log what you wore" : "Plan an outfit").font(.text(15)) }.foregroundStyle(Ink.soft).frame(maxWidth: .infinity, minHeight: 120).overlay { DashedBox() }.contentShape(.rect) }.buttonStyle(.plain) }
             ForEach(list) { EntryCard(e: $0) { plan = .init(day: $0.day, outfitId: $0.outfitId, occasion: $0.occasion, notes: $0.notes, entry: $0) } }
         }
     }
@@ -71,7 +71,7 @@ struct CalendarView: View {
             VStack(alignment: .leading, spacing: 3) { Text(Days.format(d, "EEE")).font(.text(14.5, .medium)).foregroundStyle(d == app.today ? Ink.chalk : Ink.ink); Text(Days.format(d, "dMMM")).font(.note).foregroundStyle(Ink.faint) }.frame(width: 52, alignment: .leading)
             if let e = entries(d).first {
                 Button { at = d; withAnimation { mode = .day } } label: { HStack(alignment: .top, spacing: 12) { EntryArt(entry: e).frame(width: 70); VStack(alignment: .leading, spacing: 3) { Text(e.outfitName).font(.text(15.5, .medium)); Text(e.occasion).font(.note).foregroundStyle(Ink.faint); if e.status == "worn" { Label("Worn", systemImage: "checkmark").font(.note).foregroundStyle(Ink.good) } }; Spacer(minLength: 0) }.contentShape(.rect) }.buttonStyle(.plain)
-            } else { Button { plan = .init(day: d) } label: { HStack { Image(systemName: "plus"); Text(d < app.today ? "Nothing logged" : "Plan") }.font(.text(14.5)).foregroundStyle(Ink.soft).frame(maxWidth: .infinity, minHeight: 48).overlay { DashedBox() } }.buttonStyle(.plain) }
+            } else { Button { plan = .init(day: d) } label: { HStack { Image(systemName: "plus"); Text(d < app.today ? "Nothing logged" : "Plan") }.font(.text(14.5)).foregroundStyle(Ink.soft).frame(maxWidth: .infinity, minHeight: 48).overlay { DashedBox() }.contentShape(.rect) }.buttonStyle(.plain) }
             if let w = app.state?.weather[d] { WeatherLine(w: w).font(.text(12, .regular, .caption)).fixedSize() }
         }.padding(.vertical, 4)
     }

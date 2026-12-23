@@ -68,8 +68,7 @@ struct AuthForm: View {
     private func go() async {
         error = nil
         do {
-            try await app.start(mode == .signup ? ["mode": "signup", "name": .string(name), "email": .string(email), "password": .string(password)] : ["mode": "signin", "email": .string(email), "password": .string(password)])
-            dismiss()
+            try await app.start(mode == .signup ? ["mode": "signup", "name": .string(name), "email": .string(email), "password": .string(password)] : ["mode": "signin", "email": .string(email), "password": .string(password)], closing: { dismiss() })
         } catch { self.error = error as? APIError ?? .offline }
     }
 }

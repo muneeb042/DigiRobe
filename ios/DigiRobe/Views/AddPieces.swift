@@ -53,7 +53,7 @@ struct AddPieces: View {
                     Image(systemName: "hanger").font(.system(size: 40, weight: .ultraLight)).foregroundStyle(Ink.soft)
                     if Camera.available { Button { camera = true } label: { Label("Take a photo", systemImage: "camera") }.buttonStyle(.ink(wide: true)) }
                     PhotosPicker(selection: $picked, maxSelectionCount: 20, matching: .images) { Label("Choose photos", systemImage: "photo.on.rectangle") }.buttonStyle(InkButton(look: Camera.available ? .line : .solid, wide: true)).accessibilityIdentifier("choose-photos")
-                }.padding(26).overlay { DashedBox() }
+                }.padding(26).overlay { DashedBox().allowsHitTesting(false) }
                 Button("Add a piece without a photo") { var d = PieceDraft(); d.step = .ready; drafts.append(d); current = d.id }.buttonStyle(.quiet).frame(maxWidth: .infinity).accessibilityIdentifier("no-photo")
                 Notice(text: "Lay each piece flat or hang it against a plain surface of another colour, in daylight, with the whole garment in the picture.")
             }.padding(20)
@@ -71,7 +71,7 @@ struct AddPieces: View {
                                 }.frame(width: 58, height: 58).clipShape(.rect(cornerRadius: 6)).overlay { if d.id == current { RoundedRectangle(cornerRadius: 6).strokeBorder(Ink.chalk, lineWidth: 2) } }
                             }.buttonStyle(.plain).accessibilityLabel("Piece \((drafts.firstIndex { $0.id == d.id } ?? 0) + 1)")
                         }
-                        PhotosPicker(selection: $picked, maxSelectionCount: 20, matching: .images) { DashedBox().frame(width: 58, height: 58).overlay { Image(systemName: "plus").foregroundStyle(Ink.soft) } }.accessibilityLabel("Add more photos")
+                        PhotosPicker(selection: $picked, maxSelectionCount: 20, matching: .images) { DashedBox().frame(width: 58, height: 58).overlay { Image(systemName: "plus").foregroundStyle(Ink.soft) }.contentShape(.rect) }.accessibilityLabel("Add more photos")
                     }.padding(.horizontal, 20)
                 }.padding(.horizontal, -20)
                 if let i = at { editor($drafts[i]) } else { Blank(icon: "checkmark", title: "All saved", text: "Your new pieces are on the rail.") { Button("See my closet") { app.tab = .closet; dismiss() }.buttonStyle(.ink) } }

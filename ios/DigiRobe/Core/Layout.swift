@@ -32,7 +32,7 @@ enum FlatLayout {
     }
     /// Where a newly added piece should land on a canvas that already has some.
     static func landing(slot: String, taken: Int) -> (x: Double, y: Double, w: Double) {
-        let s = base["two"]![slot] ?? extras["two"]![taken % 3], j = Double(taken % 4) * 0.012
+        let s = slot == "outer" ? base["three"]!["outer"]! : base["two"]![slot] ?? extras["two"]![taken % 3], j = Double(taken % 4) * 0.012
         return (s.x + j, s.y + j, s.w)
     }
 }

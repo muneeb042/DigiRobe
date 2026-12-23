@@ -80,7 +80,7 @@ struct TodayView: View {
                             Text(n == 0 ? "Today" : Days.format(d, "EEEd")).font(.text(14, n == 0 ? .medium : .regular, .subheadline))
                             if let w = app.state?.weather[d] { WeatherLine(w: w).font(.text(12, .regular, .caption)) }
                             if let e { Button { app.tab = .calendar } label: { EntryArt(entry: e) }.buttonStyle(.plain); Text(e.outfitName).font(.note).lineLimit(1) }
-                            else { Button { plan = .init(day: d) } label: { DashedBox().aspectRatio(0.8, contentMode: .fit).overlay { Image(systemName: "plus").foregroundStyle(Ink.soft) } }.buttonStyle(.plain).accessibilityLabel("Plan \(Days.format(d, "EEEE"))") }
+                            else { Button { plan = .init(day: d) } label: { DashedBox().aspectRatio(0.8, contentMode: .fit).overlay { Image(systemName: "plus").foregroundStyle(Ink.soft) }.contentShape(.rect) }.buttonStyle(.plain).accessibilityLabel("Plan \(Days.format(d, "EEEE"))") }
                         }.frame(width: 126)
                     }
                 }.padding(.horizontal, 20)
@@ -112,7 +112,7 @@ struct TodayView: View {
         }
     }
 }
-struct DashedBox: View { var body: some View { RoundedRectangle(cornerRadius: 6).strokeBorder(Ink.chalk.opacity(0.55), style: .init(lineWidth: 1.4, dash: [5, 4])).contentShape(.rect) } }
+struct DashedBox: View { var body: some View { RoundedRectangle(cornerRadius: 6).strokeBorder(Ink.chalk.opacity(0.55), style: .init(lineWidth: 1.4, dash: [5, 4])) } }
 struct Figure: View {
     var value: String
     var label: String

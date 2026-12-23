@@ -57,11 +57,14 @@ final class AppModel {
         await reload()
         if state == nil && phase == .opening { phase = .signedOut; say("DigiRobe could not be reached. Check your connection and sign in again.", bad: true) }
     }
-    func start(_ json: JSON) async throws {
+    /// Signs in. A sheet passes `closing`, which runs once the answer is in and before the screen under it is replaced:
+    /// swapping that screen while the sheet is still up leaves an invisible layer that swallows taps.
+    func start(_ json: JSON, closing: (() -> Void)? = nil) async throws {
         let t: Token = try await api.call("app/session", json: json)
         api.token = t.token
         let s: AppState = try await api.call("app/state")
         Keychain.write(t.token)
+        if let closing { closing(); try? await Task.sleep(for: .milliseconds(450)) }
         tab = .today
         insights = nil
         state = s

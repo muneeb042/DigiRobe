@@ -177,15 +177,10 @@ struct CanvasView: View {
     @ViewBuilder private func piece(_ p: Placed, _ size: CGSize) -> some View {
         if let item = app.index[p.itemId] {
             let id = p.itemId, on = picked == id
-            BoardPiece(item: item, width: p.w * size.width, chosen: on)
-                .rotationEffect(.degrees(p.rotation))
+            BoardPiece(item: item, width: p.w * size.width, chosen: on, place: "\(Int((p.x * 100).rounded())) percent across, \(Int((p.y * 100).rounded())) percent down", nudge: { nudge(id, $0, $1) }, remove: { remove(id) })
                 .onTapGesture { picked = on ? nil : id }
                 .gesture(move(id, size))
-                .accessibilityAction(named: "Move up") { nudge(id, 0, -0.05) }
-                .accessibilityAction(named: "Move down") { nudge(id, 0, 0.05) }
-                .accessibilityAction(named: "Move left") { nudge(id, -0.05, 0) }
-                .accessibilityAction(named: "Move right") { nudge(id, 0.05, 0) }
-                .accessibilityAction(named: "Remove") { remove(id) }
+                .rotationEffect(.degrees(p.rotation))
                 .offset(x: (p.x - 0.5) * size.width, y: (p.y - 0.5) * size.height)
                 .zIndex(Double(p.z))
         }
@@ -259,6 +254,9 @@ private struct BoardPiece: View {
     var item: Garment
     var width: CGFloat
     var chosen: Bool
+    var place: String
+    var nudge: (Double, Double) -> Void
+    var remove: () -> Void
     var body: some View {
         RemotePicture(path: item.image, pixels: 700).frame(width: width).fixedSize(horizontal: false, vertical: true)
             .shadow(color: .black.opacity(0.14), radius: 5, y: 4)
@@ -266,7 +264,13 @@ private struct BoardPiece: View {
             .contentShape(.rect)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(item.name)
+            .accessibilityValue(place)
             .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction(named: "Move up") { nudge(0, -0.05) }
+            .accessibilityAction(named: "Move down") { nudge(0, 0.05) }
+            .accessibilityAction(named: "Move left") { nudge(-0.05, 0) }
+            .accessibilityAction(named: "Move right") { nudge(0.05, 0) }
+            .accessibilityAction(named: "Remove", remove)
     }
 }
 struct LookDetails: View {

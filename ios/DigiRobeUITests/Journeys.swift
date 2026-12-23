@@ -52,13 +52,16 @@ final class Journeys: XCTestCase {
         }
         let coat = app.buttons["Camel overcoat"].firstMatch
         XCTAssertTrue(coat.waitForExistence(timeout: 8))
-        print("COATS", app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Camel overcoat'")).allElementsBoundByIndex.map { "\($0.elementType.rawValue) \($0.frame)" })
+        print("COATS", coat.frame, coat.value ?? "")
         shot("19-before-drag")
-        let from = coat.frame
-        coat.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).press(forDuration: 0.1, thenDragTo: coat.coordinate(withNormalizedOffset: .init(dx: 0.9, dy: 0.8)))
-        XCTAssertNotEqual(from.midX, coat.frame.midX, accuracy: 5, "dragging moves the piece")
+        let from = coat.value as? String
+        // Some systems report the whole canvas as the piece's frame, so aim by its place.
+        let wide = coat.frame.width > 350, start = coat.coordinate(withNormalizedOffset: wide ? .init(dx: 0.29, dy: 0.29) : .init(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 70, dy: 60)))
+        Thread.sleep(forTimeInterval: 0.5)
+        XCTAssertNotEqual(from, coat.value as? String, "dragging moves the piece")
         app.buttons["Undo"].tap(); Thread.sleep(forTimeInterval: 0.6)
-        XCTAssertEqual(from.midX, coat.frame.midX, accuracy: 3, "undo puts it back")
+        XCTAssertEqual(from, coat.value as? String, "undo puts it back")
         app.buttons["Auto-arrange"].tap(); shot("20-canvas")
         tap(app.buttons["canvas-next"]); type(app.textFields["outfit-name"], "Test outfit"); shot("21-name")
         tap(app.buttons["save-outfit"]); seen("Test outfit"); 
