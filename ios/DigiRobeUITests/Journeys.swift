@@ -18,9 +18,14 @@ final class Journeys: XCTestCase {
     }
     private func tap(_ e: XCUIElement, _ wait: TimeInterval = 15, file: StaticString = #filePath, line: UInt = #line) { XCTAssertTrue(e.waitForExistence(timeout: wait), "\(e) is missing", file: file, line: line); if !e.isHittable { app.swipeUp() }; e.tap() }
     private func seen(_ text: String, _ wait: TimeInterval = 15, file: StaticString = #filePath, line: UInt = #line) { XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.waitForExistence(timeout: wait), "\(text) is missing", file: file, line: line) }
-    private func tab(_ n: String) { tap(app.tabBars.buttons[n]) }
+    /// Pressed again if the press fell in the fade between two screens.
+    private func tab(_ n: String) { let b = app.tabBars.buttons[n]; for _ in 0..<3 { tap(b); Thread.sleep(forTimeInterval: 0.6); if b.isSelected { return } } }
     private func sample() { tap(app.buttons["sample"]); XCTAssertTrue(app.tabBars.buttons["Closet"].waitForExistence(timeout: 40)) }
-    private func type(_ e: XCUIElement, _ text: String) { tap(e); e.typeText(text) }
+    private func type(_ e: XCUIElement, _ text: String) {
+        // A field can sit under the bar at the foot of a sheet, where a press would reach the bar.
+        if e.waitForExistence(timeout: 15), app.keyboards.count == 0, e.frame.maxY > app.frame.height - 130 { app.swipeUp() }
+        tap(e); e.typeText(text)
+    }
     /// iOS offers to save a new password, over whatever is on screen.
     private func declineSaving() {
         let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")

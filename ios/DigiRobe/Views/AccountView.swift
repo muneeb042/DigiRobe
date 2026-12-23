@@ -81,7 +81,7 @@ struct DeleteAccount: View {
             ScrollView { VStack(alignment: .leading, spacing: 20) {
                 BigTitle(text: app.isDemo ? "Delete this sample?" : "Delete your account?", sub: "Your closet, photos, outfits, calendar and conversations are deleted for good, right away. There is no way to bring them back.")
                 if !app.isDemo { Labeled(label: "Your password", error: problem) { SecureField("Password", text: $password).textContentType(.password).boxed(bad: problem != nil) } } else if let problem { Text(problem).foregroundStyle(Ink.bad) }
-                WorkButton("Delete everything") { do { try await app.api.send("account", method: "DELETE", json: ["password": app.isDemo ? nil : .string(password)]); dismiss(); try? await Task.sleep(for: .milliseconds(450)); await app.signOut(remote: false); app.say("Everything has been deleted.") } catch { problem = error.localizedDescription } }.buttonStyle(InkButton(look: .danger, wide: true)).disabled(!app.isDemo && password.isEmpty).accessibilityIdentifier("delete-everything")
+                WorkButton("Delete everything") { do { try await app.api.send("account", method: "DELETE", json: ["password": app.isDemo ? nil : .string(password)]); dismiss(); try? await Task.sleep(for: .milliseconds(450)); await app.signOut(remote: false); app.say("Everything has been deleted.") } catch { problem = error.localizedDescription; password = "" } }.buttonStyle(InkButton(look: .danger, wide: true)).disabled(!app.isDemo && password.isEmpty).accessibilityIdentifier("delete-everything")
                 Button("Keep it") { dismiss() }.buttonStyle(.line(wide: true))
             }.padding(20) }.page()
         }
